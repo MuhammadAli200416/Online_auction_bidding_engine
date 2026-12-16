@@ -31,6 +31,8 @@ python db/seed/generate_bulk.py           # the lab needs bidders with money
 | Double extension | `--mode naive --scenario double_extension --bidders 20 --delay 0.05` | `--mode safe --scenario double_extension` | naive: the deadline moves 30 s per bid (`deadline_not_stacked`); safe: at most 30 s after the last bid |
 | Proxy-bid race | `--mode naive --scenario proxy_race --bidders 20 --delay 0.05` | `--mode safe --scenario proxy_race` | naive: some auctions led by the LOWER maximum, equal bids; safe: the higher maximum leads at one increment above the other |
 
+`python lab/scenario_report.py` runs every row of this table (unsafe run, then the fix) and writes [docs/results/scenarios.md](../docs/results/scenarios.md).
+
 Options: `--bidders`, `--auctions` and `--rounds` (crowd only), `--isolation read_committed|repeatable_read|serializable`, `--delay` (naive and optimistic: widens the race window with `pg_sleep`), `--retries`, `--seed`, `--json results/run.json`. Each run prints throughput, p50/p95 latency, lock-wait time, outcomes, scenario findings and the invariant check.
 
 ## How it works

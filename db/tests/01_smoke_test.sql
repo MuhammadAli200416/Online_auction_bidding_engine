@@ -143,6 +143,12 @@ BEGIN
     EXCEPTION WHEN raise_exception THEN NULL;
     END;
 
+    -- nested bid history (object-relational view) matches the bids table ------
+    ASSERT (SELECT cardinality(history) FROM auction_bid_history WHERE id = a1)
+           = (SELECT count(*) FROM bids WHERE auction_id = a1), 'nested history has every bid';
+    ASSERT (SELECT (history[1]).amount FROM auction_bid_history WHERE id = a1)
+           = (SELECT max(amount) FROM bids WHERE auction_id = a1), 'nested history: highest bid first';
+
     -- every invariant holds ------------------------------------------------------
     SELECT count(*) INTO n FROM auction_pkg.check_invariants();
     ASSERT n = 0, format('%s invariant violations', n);

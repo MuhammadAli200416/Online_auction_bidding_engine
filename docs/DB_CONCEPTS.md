@@ -27,6 +27,8 @@ SELECT * FROM tree;
 
 **Identity columns.** `GENERATED ALWAYS AS IDENTITY` is the standard auto-increment column.
 
+**Nested collection (object-relational).** `auction_bid_history` returns each auction with its whole bid history inside the row, as an array of the composite type `bid_entry` (PostgreSQL's version of an Oracle nested table). `unnest()` turns it back into rows. The `bids` table stays the source of truth; the nested form is built on demand. (`schema/04_nested_history.sql`, API `GET /auctions/{id}/history`)
+
 ## Indexing
 
 **B-tree index.** A sorted structure that finds rows without scanning the whole table. Every index also slows down writes, which matters in a bid-heavy system.
