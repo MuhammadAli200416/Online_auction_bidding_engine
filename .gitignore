@@ -1,0 +1,35 @@
+# dependencies
+node_modules/
+.venv/
+venv/
+env/
+
+# build output and caches
+ui/dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# secrets: never commit passwords or keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials*.json
+
+# big or generated data (the database is rebuilt from db/, bulk data from generate_bulk.py)
+/results/
+data/
+*.dump
+*.backup
+*.sql.gz
+*.csv
+
+# logs and editor files
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
