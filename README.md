@@ -1,47 +1,196 @@
 # Online Auction and Bidding Engine
 
-**A Concurrency-Safe Bidding System with Live Anomaly Analysis.** Course project for Advance Database Lab (AIL-401), BS(CS) 7A, Bahria University Karachi Campus.
+**A Concurrency-Safe Bidding System with Live Anomaly Analysis**
 
-The database is the source of truth: every bidding rule (minimum increment, budget, deadline, anti-sniping, proxy bidding, closing) lives in PostgreSQL as PL/pgSQL procedures, triggers and constraints. The backend only calls procedures. A bidding-war lab fires many bidders at once to show what goes wrong without concurrency control, and how each fix removes it.
+Course project for Advance Database Lab (AIL-401), BS(CS) 7A, Bahria University Karachi Campus.
 
-Team: Muhammad Zyan, Khubaib Hassan, Syed Muhammad Ali.
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-336791?logo=postgresql&logoColor=white)
+![PL/pgSQL](https://img.shields.io/badge/PL%2FpgSQL-procedures%20%26%20triggers-336791)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-SSE-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-Vite-61DAFB?logo=react&logoColor=black)
 
-## Layout
+📄 **Project report:** [PDF](docs/report/ADBS_Project_Report.pdf) · [Word](docs/report/ADBS_Project_Report.docx)
 
-| Folder | What is in it |
-| --- | --- |
-| `db/` | Schema, procedures (`auction_pkg`), triggers, demo seed, bulk data generator, smoke test, rebuild scripts. See `db/README.md`. |
-| `backend/` | FastAPI app: connection pool, endpoints that call the procedures, live feed over Server-Sent Events. See `backend/README.md`. |
-| `ui/` | React app: auctions, live auction page, seller dashboard, admin view, bidding-war lab. See `ui/README.md`. |
-| `lab/` | Bidding-war simulator (6 failure scenarios; naive, pessimistic and optimistic strategies), benchmark, query lab (indexes, CLUSTER, joins), crash-recovery test, full regression. See `lab/README.md`. |
-| `docs/` | Project brief, [architecture](docs/ARCHITECTURE.md), [ER diagram](docs/ER_DIAGRAM.md), [database concepts](docs/DB_CONCEPTS.md), [results summary](docs/RESULTS_SUMMARY.md), [demo script](docs/DEMO_SCRIPT.md), screenshots. |
+---
 
-## Quick start
+## What this is
 
-Needs PostgreSQL 14+, Python 3.11+ and Node.js 18+.
+In the last seconds of an online auction, many people bid on the same item at once. A naive system then records the wrong highest bid, accepts bids after the close, lets a bidder spend money they do not have, deadlocks, or declares two winners.
 
+This project is an auction engine that stays correct under that load, because **the database is the source of truth**. Every rule lives in PostgreSQL as PL/pgSQL procedures, triggers and constraints:
+
+- minimum increment
+- budget (wallet balance and per-auction holds)
+- deadline
+- anti-sniping
+- proxy bidding
+- closing
+
+The Python backend only calls those procedures.
+
+A **bidding-war lab** fires dozens of bidders at the same instant. It shows each concurrency failure happening with deliberately unsafe code, shows it disappear with the fix, and measures what each fix costs.
+
+![Bidding-war lab: a naive run finds 159 invariant violations](docs/screenshots/lab_naive_run.png)
+
+*The naive (unsafe) bid procedure under 40 simultaneous bidders. The invariant checker finds 159 anomalies, including a lost update where the stored high bid is 1170 but the best bid was 1210.*
+
+## Highlights
+
+- **Every failure from the proposal is reproduced and fixed.** The covered failures are lost update, deadlock, write skew, closing race, anti-sniping double extension and proxy-bid race. In each case the fix brings violations to 0.
+- **Three concurrency strategies are compared at three isolation levels.** The strategies are pessimistic row locks, optimistic versioning, and Serializable with retry. Row locks at Read Committed were both correct and the fastest: 533 bids/s with a p95 of 53 ms.
+- **Indexes are measured with `EXPLAIN (ANALYZE, BUFFERS)` on 476k bids.** They cut the key queries by 170 to 1,200 times (for example, 4,303 pages read down to 11). The cost is about 11 times slower inserts.
+- **A WAL crash test does an immediate shutdown while auctions are closing.** After restart, every acknowledged transaction survived, the uncommitted one left no trace, and all invariants held.
+- **Full regression:** `python lab/regression.py` runs 24 steps, from rebuilding the database to the crash test, and all 24 pass.
+
+## Results at a glance
+
+| Failure | Unsafe version | With the fix | Fix |
+| --- | --- | --- | --- |
+| Lost update (40 bidders, 1 auction) | 161 invariant violations | 0 | `SELECT ... FOR UPDATE` on the auction row |
+| Deadlock (10 crossing pairs) | 10 deadlocks, p95 1.2 s | 0, p95 78 ms | Lock wallets lowest user id first |
+| Write skew (2 bids, money for 1) | All second bids passed the balance check | Clean `insufficient_funds` | Lock the wallet row before reading the balance |
+| Closing race (20 bids at the deadline) | 20 bids stored after close | 0 | Row lock, then check the deadline with `clock_timestamp()` |
+| Double extension (20 late bids) | Deadline stacked to 306 s | Exactly 30 s | `greatest(ends_at, bid time + extend_by)` under the lock |
+| Proxy-bid race (10 pairs) | 5 auctions led by the lower maximum | 0 | One-step proxy resolution under the row lock |
+
+| Strategy | Isolation | Violations | Bids/s | p95 ms | Retries / 1000 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| naive | Read Committed | 129 | 479 | 62 | 0 |
+| naive | Serializable (with retry) | 0 | 293 | 90 | 640 |
+| **pessimistic (row locks)** | **Read Committed** | **0** | **533** | **53** | **0** |
+| optimistic (version) | Read Committed | 0 | 241 | 129 | 753 |
+
+Full numbers and charts:
+- [Results summary](docs/RESULTS_SUMMARY.md)
+- [Failures and fixes](docs/results/scenarios.md)
+- [Benchmark](docs/results/benchmark_report.md)
+- [Indexing](docs/results/indexing_report.md)
+- [Crash recovery](docs/results/crash_recovery.md)
+
+Every result file is regenerated by a script in `lab/`.
+
+## How a bid stays correct
+
+The safe `auction_pkg.place_bid` runs as one transaction:
+
+```sql
+SELECT current_high_bid, min_increment, ends_at, status
+FROM auctions WHERE id = p_auction
+FOR UPDATE;                                   -- one bidder at a time past this line
+
+IF status <> 'open' OR clock_timestamp() >= ends_at THEN
+  RETURN 'auction_closed';                    -- real clock, read after the lock
+END IF;
+-- increment check, then lock both wallets lowest user id first,
+-- check free balance, move the hold, insert the bid,
+-- resolve proxy bids in one step, apply anti-sniping, write the audit row
 ```
-pip install -r requirements.txt
-.\db\rebuild.ps1 -RunTests                 # Windows (or: RUN_TESTS=1 bash db/rebuild.sh)
-python db/seed/generate_bulk.py            # 10k users, 50k items, ~500k bids
-uvicorn backend.app.main:app --reload      # API on http://localhost:8000/docs
-cd ui && npm install && npm run dev        # UI on http://localhost:5173
-```
 
-Full regression (scratch database `auction_test`): `python lab/regression.py`.
-
-Results (all regenerated by the scripts in `lab/`): [summary for the report](docs/RESULTS_SUMMARY.md), [concurrency failures and fixes](docs/results/scenarios.md), [benchmark](docs/results/benchmark_report.md), [indexing](docs/results/indexing_report.md), [crash recovery](docs/results/crash_recovery.md).
+- Rejected bids return a status code instead of raising an error, so the audit row still commits.
+- Deadlocks and serialization failures are logged by the backend in a separate transaction and then retried.
+- `auction_pkg.check_invariants()` is the anomaly detector. It checks:
+  - the high bid equals the best bid
+  - one winner per auction
+  - no bid after close
+  - bids strictly increasing
+  - holds match the leaders and the wallets
+  - the deadline is never stacked
 
 ## Architecture
 
 ![Architecture](docs/diagrams/architecture.png)
 
-The browser talks to FastAPI, which only calls the `auction_pkg` procedures in PostgreSQL; triggers write the audit log and send `pg_notify` events that reach every open page as Server-Sent Events. Details and the life of one bid: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+The browser talks to FastAPI, which calls the `auction_pkg` procedures through a `psycopg_pool` connection pool. Triggers write the audit log and send `pg_notify` events. The backend turns those events into Server-Sent Events, so every open page updates live.
+
+More detail, including the life of one bid, is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Screenshots
 
-| Live auction page | Bidding-war lab |
+| Live auction page | Seller dashboard |
 | --- | --- |
-| ![Auction page](docs/screenshots/auction_page.png) | ![Bidding-war lab](docs/screenshots/lab_page.png) |
-| **Admin: audit log, invariants, wallets** | **Seller dashboard** |
-| ![Admin](docs/screenshots/admin.png) | ![Seller dashboard](docs/screenshots/seller_dashboard.png) |
+| ![Auction page](docs/screenshots/auction_page.png) | ![Seller dashboard](docs/screenshots/seller_dashboard.png) |
+| **Admin: audit log** | **Admin: invariant check** |
+| ![Admin](docs/screenshots/admin.png) | ![Invariants](docs/screenshots/admin_invariants.png) |
+
+The same 40-bidder run with row locks finds no violations:
+
+![Row locks: 0 violations](docs/screenshots/lab_row_locks_result.png)
+
+## Features
+
+1. **Users and wallets.** Each user has a balance and per-auction holds.
+2. **Auction creation.** An item and its subtype (electronics, vehicle or collectible) are created in a category tree.
+3. **Transactional bids.** Every check happens inside one transaction, with fixed wallet lock order and hold transfer.
+4. **Proxy bidding.** It is resolved in one step: the highest maximum leads at one increment above the runner-up.
+5. **Anti-sniping.** A bid in the last 10 s moves the deadline to 30 s after that bid. Both values are set per auction, and there is no cap.
+6. **Auction closing.** Each auction gets a single winner, funds are settled, and late bids are rejected.
+7. **Audit log.** Every attempt is recorded with its outcome and reason.
+8. **Concurrency lab.** A simulator with presets for every failure and its fix, and a live panel showing lock waits, deadlocks, retries and throughput.
+9. **Benchmarks and query optimization.** Strategies are compared across isolation levels, and the lab covers indexes, `CLUSTER`, and join algorithms checked against the textbook cost formulas.
+10. **WAL crash-recovery test.**
+
+## Course topics covered
+
+| Topic | Where it appears |
+| --- | --- |
+| Object-relational model | Composite type `item_details`; nested bid history (array of composites) per auction |
+| Object-oriented model | Item hierarchy (base `items` plus subtype tables); category tree with recursive CTEs |
+| File organization and indexing | Composite and partial indexes, `CLUSTER bids`, index write cost |
+| Transactions and concurrency control | Row locks, lock ordering, optimistic versioning, MVCC, savepoints |
+| Serializability | Read Committed vs Repeatable Read vs Serializable with retry |
+| Recovery and WAL | Immediate shutdown during auction close, restart, invariant check |
+| Query processing | `EXPLAIN ANALYZE` before and after; nested loop, hash and merge joins vs cost formulas |
+| PL/SQL | `auction_pkg` schema (PostgreSQL's equivalent of a package), triggers, exception handling |
+
+## Quick start
+
+You need PostgreSQL 14+, Python 3.11+ and Node.js 18+.
+
+```bash
+pip install -r requirements.txt
+.\db\rebuild.ps1 -RunTests                 # Windows (or: RUN_TESTS=1 bash db/rebuild.sh)
+python db/seed/generate_bulk.py            # 10k users, 50k items, ~500k bids (add --scale 0.1 for a quick run)
+uvicorn backend.app.main:app --reload      # API on http://localhost:8000/docs
+cd ui && npm install && npm run dev        # UI on http://localhost:5173
+```
+
+Lab commands (see [lab/README.md](lab/README.md)):
+
+```bash
+python lab/bidding_war.py --mode naive --bidders 40 --delay 0.05  # watch the anomalies
+python lab/bidding_war.py --mode safe  --bidders 40 --delay 0.05  # and their fix
+python lab/scenario_report.py                            # every failure, then its fix
+python lab/benchmark.py                                  # strategies x isolation levels
+python lab/query_lab.py                                  # indexes, CLUSTER, joins
+python lab/crash_test.py --pgdata "<data dir>" --report  # WAL crash recovery
+python lab/regression.py                                 # everything, on scratch DB auction_test
+```
+
+A 5-minute walkthrough for the presentation is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
+
+## Repository layout
+
+| Folder | What is in it |
+| --- | --- |
+| `db/` | Schema, procedures (`auction_pkg`), triggers, demo seed, Faker bulk generator, smoke test and rebuild scripts. See [db/README.md](db/README.md). |
+| `backend/` | FastAPI app: connection pool, endpoints that only call procedures, and a live feed over SSE. See [backend/README.md](backend/README.md). |
+| `ui/` | React app: auction list, live auction page, seller dashboard, admin view, and the bidding-war lab. See [ui/README.md](ui/README.md). |
+| `lab/` | Bidding-war simulator, benchmark, query lab, crash-recovery test and full regression. See [lab/README.md](lab/README.md). |
+| `docs/` | [Report](docs/report/), [architecture](docs/ARCHITECTURE.md), [ER diagram](docs/ER_DIAGRAM.md), [database concepts](docs/DB_CONCEPTS.md), [results](docs/RESULTS_SUMMARY.md), [demo script](docs/DEMO_SCRIPT.md), [project brief](docs/PROJECT_BRIEF.md) and screenshots. |
+
+## Team
+
+| Member | Module |
+| --- | --- |
+| Muhammad Zyan (02-134232-032) | Database design, PL/pgSQL and query optimization |
+| Khubaib Hassan (02-134232-083) | Concurrency control, serializability and recovery |
+| Syed Muhammad Ali (02-134232-062) | Application, UI and benchmarking |
+
+Course instructor: Miss Fasiha Ikram · Lab instructor: Sir Hassan Abbas
+
+## Limitations
+
+- The optional conflict-serializability checker (a precedence graph built from a recorded schedule) and the time partitioning of `bids` were not built.
+- All numbers come from one machine. Absolute values will differ elsewhere, but the patterns should not.
+- There is no real authentication or payment: the user picker in the header stands in for login.
