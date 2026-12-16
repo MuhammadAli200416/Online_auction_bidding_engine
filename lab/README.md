@@ -56,10 +56,48 @@ Writes `docs/results/indexing_report.md` (and `.json`):
 
 Every experiment runs in a transaction that is rolled back (PostgreSQL can roll back `DROP INDEX` and `CLUSTER`), so the database is unchanged afterwards. It locks the tables while it runs, so don't run it during a demo.
 
+## Crash-recovery test
+
+`crash_test.py` crashes PostgreSQL in the middle of auction closing, restarts it and checks that nothing was lost or half done.
+
+**It stops the whole PostgreSQL server** with an immediate shutdown (no checkpoint, like a power cut). Committed data is safe, but every open session is cut off, so don't run it while the API or a demo is using the server. It works on the scratch database `auction_test` by default (create it with `python lab/regression.py` first, or set `DATABASE_URL`).
+
+On Windows, PostgreSQL usually runs as a service. Open PowerShell **as Administrator** in the project folder (check the service name with `Get-Service postgresql*`):
+
+```
+$env:PGUSER = "postgres"; $env:PGPASSWORD = "<your password>"
+python lab/crash_test.py --report `
+  --pg-ctl "C:\Program Files\PostgreSQL\16\bin\pg_ctl.exe" `
+  --pgdata "C:\Program Files\PostgreSQL\16\data" `
+  --start-cmd "net start postgresql-x64-16"
+```
+
+On Linux or macOS with your own cluster: `python lab/crash_test.py --pgdata /path/to/data --report`.
+
+What happens:
+
+1. Setup: fresh users, 60 auctions with bids whose deadline has passed, one "stuck" auction and three open ones.
+2. Three workers start. The closer closes the 60 auctions one by one and records each close the server acknowledged. The stuck worker runs `close_auction` inside a transaction and never commits, so a close is guaranteed to be half done at the crash. The bidder keeps bidding on the open auctions.
+3. Once 30 closes are acknowledged: `pg_ctl stop -m immediate`. Then the server is started again and replays its WAL.
+4. Checks:
+
+| Check | What it proves |
+| --- | --- |
+| durability: acknowledged closes / bids | Every commit the client was told about survived (the WAL was flushed before the acknowledgement) |
+| atomicity: uncommitted close rolled back | The stuck close (holds released, money moved, status changed, audit row) left no trace: the auction is open and the leader's hold is back |
+| atomicity: close in flight at the crash | The close that was running when the server died is all or nothing |
+| atomicity: no half-settled auction | No closed auction still holds money |
+| invariants | `check_invariants()` finds nothing on the test's auctions and users |
+| money conserved | Total balance is unchanged; `held_amount` equals the sum of holds |
+| audit matches data | One close audit row per closed auction (the audit row is in the same transaction) |
+| still works after recovery | The remaining auctions, the stuck one included, close normally |
+
+`--async-commit` runs the closer with `synchronous_commit = off`: the server acknowledges a commit before its WAL reaches disk, so acknowledged closes **may** be lost in a crash (reported as a warning, never as broken data). It is the speed vs durability trade-off. `--report` writes `docs/results/crash_recovery.md` and `.json`.
+
 ## Regression
 
 ```
 python lab/regression.py           # about 20 s
 ```
 
-Rebuilds a scratch database (`auction_test`, never `auction_db`) and runs the SQL smoke test, the invariant check, the bulk generator, the API tests, five lab runs (naive must show anomalies and deadlocks, safe must show none), the query lab and the UI build. Run it after every change; the exit code is 0 only if nothing failed.
+Rebuilds a scratch database (`auction_test`, never `auction_db`) and runs the SQL smoke test, the invariant check, the bulk generator, the API tests, five lab runs (naive must show anomalies and deadlocks, safe must show none), the query lab and the UI build. With `--pgdata` (and the same `--pg-ctl` / `--crash-start-cmd` options as above) it also runs the crash-recovery test as step 9; without it, step 9 is skipped because it restarts the server. Run it after every change; the exit code is 0 only if nothing failed.

@@ -82,3 +82,7 @@ Each PostgreSQL connection is a server process, and the default limit is 100. Th
 ## Proxy bidding in one step
 
 Each proxy bidder gets a strength: `least(max, money available)`. The strongest leads and pays one increment above the runner-up, capped at their own strength; ties go to the earlier proxy. After one step nobody can beat the leader, so there is no trigger ping-pong. (`_resolve_proxies` in `functions/01_internal.sql`)
+
+## WAL and crash recovery
+
+PostgreSQL writes every change to the write-ahead log (WAL) before it changes a data page, and at COMMIT it flushes the WAL to disk before telling the client "committed". Data pages can stay in memory for minutes. After a crash (an immediate shutdown skips the final checkpoint), the server replays the WAL from the last checkpoint (REDO), so every acknowledged commit comes back (durability). Changes of a transaction that never committed are replayed too, but its transaction id is not marked committed, so MVCC treats those rows as invisible: no UNDO pass is needed (atomicity). With `synchronous_commit = off` the acknowledgement comes before the flush: faster, but the last few acknowledged commits can be lost, never half applied. (`lab/crash_test.py`)

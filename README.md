@@ -13,7 +13,7 @@ Team: Muhammad Zyan, Khubaib Hassan, Syed Muhammad Ali.
 | `db/` | Schema, procedures (`auction_pkg`), triggers, demo seed, bulk data generator, smoke test, rebuild scripts. See `db/README.md`. |
 | `backend/` | FastAPI app: connection pool, endpoints that call the procedures, live feed over Server-Sent Events. See `backend/README.md`. |
 | `ui/` | React app: auctions, live auction page, seller dashboard, admin view, bidding-war lab. See `ui/README.md`. |
-| `lab/` | Bidding-war simulator, query lab (indexes, CLUSTER, joins), full regression. See `lab/README.md`. |
+| `lab/` | Bidding-war simulator, query lab (indexes, CLUSTER, joins), crash-recovery test, full regression. See `lab/README.md`. |
 | `docs/` | Project brief, database concepts, ER diagram, results, screenshots. |
 
 ## Quick start

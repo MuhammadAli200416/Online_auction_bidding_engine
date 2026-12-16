@@ -55,6 +55,10 @@ def main():
     ap.add_argument("--db", default="auction_test")
     ap.add_argument("--scale", type=float, default=0.1)
     ap.add_argument("--skip-ui", action="store_true")
+    ap.add_argument("--pgdata", help="data directory: enables step 9, the crash-recovery test")
+    ap.add_argument("--pg-ctl", default="pg_ctl")
+    ap.add_argument("--crash-stop-cmd", help="step 9: custom command that crashes the server")
+    ap.add_argument("--crash-start-cmd", help="step 9: custom command that starts it again")
     args = ap.parse_args()
     if args.db == "auction_db":
         sys.exit("pick a scratch database: the regression drops and recreates it")
@@ -141,6 +145,20 @@ def main():
         code, out = run([npm, "run", "build"], cwd=ROOT / "ui")
         record("8 UI build", "PASS" if code == 0 else "FAIL",
                "vite build ok" if code == 0 else out.strip()[-300:])
+
+    # 9. crash recovery (restarts the whole server, so only when asked)
+    if args.pgdata or (args.crash_stop_cmd and args.crash_start_cmd):
+        cmd = [sys.executable, str(ROOT / "lab" / "crash_test.py"), "--dsn", dsn, "--pg-ctl", args.pg_ctl]
+        if args.pgdata:
+            cmd += ["--pgdata", args.pgdata]
+        if args.crash_stop_cmd:
+            cmd += ["--stop-cmd", args.crash_stop_cmd, "--start-cmd", args.crash_start_cmd]
+        code, out = run(cmd, env=env)
+        tail = [l for l in out.splitlines() if "checks passed" in l or l.startswith("[FAIL")]
+        record("9 crash recovery", "PASS" if code == 0 else "FAIL",
+               "; ".join(tail) if tail else out.strip()[-300:])
+    else:
+        record("9 crash recovery", "SKIP", "give --pgdata to run it (it restarts the server)")
 
     return finish(t0)
 

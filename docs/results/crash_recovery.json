@@ -1,0 +1,62 @@
+{
+  "when": "2026-12-16 05:22 UTC",
+  "async_commit": false,
+  "auctions": 60,
+  "acked_closes": 30,
+  "acked_bids": 64,
+  "in_flight": 5136,
+  "stuck_id": 5166,
+  "recovery_s": 0.1208193302154541,
+  "checks": [
+    {
+      "check": "server restarted",
+      "status": "PASS",
+      "detail": "postmaster start time 05:22:37 -> 05:22:49"
+    },
+    {
+      "check": "durability: acknowledged closes",
+      "status": "PASS",
+      "detail": "30 acknowledged, 0 lost"
+    },
+    {
+      "check": "durability: acknowledged bids",
+      "status": "PASS",
+      "detail": "64 acknowledged, 0 lost"
+    },
+    {
+      "check": "atomicity: uncommitted close rolled back",
+      "status": "PASS",
+      "detail": "close ran (closed) but never committed; after restart status=open, hold kept, close audit rows 0"
+    },
+    {
+      "check": "atomicity: close in flight at the crash",
+      "status": "PASS",
+      "detail": "auction 5136: open, 1 holds, 0 close audit rows (all or nothing)"
+    },
+    {
+      "check": "atomicity: no half-settled auction",
+      "status": "PASS",
+      "detail": "0 closed auctions still hold money"
+    },
+    {
+      "check": "invariants",
+      "status": "PASS",
+      "detail": "0 violations on this test's auctions and users; whole database 116 before, 116 after"
+    },
+    {
+      "check": "money conserved",
+      "status": "PASS",
+      "detail": "total balance 7000000.00 -> 7000000.00; held 28580.00 = holds 28580.00"
+    },
+    {
+      "check": "audit matches data",
+      "status": "PASS",
+      "detail": "30 closed auctions, 30 with a close audit row"
+    },
+    {
+      "check": "still works after recovery",
+      "status": "PASS",
+      "detail": "closed the remaining 31 auctions (incl. the stuck one); 0 still open, 0 violations"
+    }
+  ]
+}

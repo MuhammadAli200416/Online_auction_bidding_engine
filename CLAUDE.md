@@ -30,6 +30,7 @@ The submitted proposal (`../ADBS_PROJECT_PROPOSAL.pdf`) is the final word on sco
 - Python packages: `pip install -r requirements.txt`
 - Query lab (indexes, CLUSTER, joins): `python lab/query_lab.py` → docs/results/indexing_report.md
 - Full regression after every change: `python lab/regression.py` (uses scratch DB auction_test; all steps must pass)
+- Crash-recovery test (restarts the whole server): `python lab/crash_test.py --pgdata <data dir> --report` (Windows service: see lab/README.md)
 - UI: `cd ui && npm install && npm run dev` (http://localhost:5173, needs the API running)
 - API: `uvicorn backend.app.main:app --reload` (docs at http://localhost:8000/docs); tests: `python -m pytest backend/tests -q`
 
