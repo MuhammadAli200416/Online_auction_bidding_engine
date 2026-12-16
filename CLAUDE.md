@@ -14,7 +14,7 @@ The submitted proposal (`../ADBS_PROJECT_PROPOSAL.pdf`) is the final word on sco
 
 ## Rules
 - All bidding rules live in the database (procedures, triggers, constraints). The backend only calls procedures and shows results. Never move bid logic into Python.
-- Keep a naive (unsafe) and a safe version of `place_bid`; the naive one exists on purpose for the concurrency demo.
+- Keep a naive (unsafe) and a safe version of `place_bid` (and of `set_max_bid`), plus the optimistic `place_bid_optimistic`; the naive ones exist on purpose for the concurrency demo.
 - Use `clock_timestamp()`, never `now()`, for deadline checks and audit timestamps. Check the deadline only after the auction row lock is taken.
 - Lock wallet rows in a fixed order (lowest user id first) to prevent deadlocks.
 - `place_bid` returns a status code for rejected bids instead of raising, so the audit row commits. Only deadlocks and serialization failures are logged by the backend, in a separate transaction.
@@ -26,7 +26,8 @@ The submitted proposal (`../ADBS_PROJECT_PROPOSAL.pdf`) is the final word on sco
 ## Commands
 - Rebuild the database: `.\db\rebuild.ps1 -RunTests` (or `RUN_TESTS=1 bash db/rebuild.sh`)
 - Bulk data: `python db/seed/generate_bulk.py` (add `--scale 0.1` for a quick run)
-- Bidding war: `python lab/bidding_war.py --mode naive|safe ...` (see lab/README.md)
+- Bidding war: `python lab/bidding_war.py --mode naive|safe|optimistic --scenario crowd|crossing|write_skew|closing_race|double_extension|proxy_race ...` (see lab/README.md)
+- Benchmark (strategies x isolation levels): `python lab/benchmark.py` → docs/results/benchmark_report.md
 - Python packages: `pip install -r requirements.txt`
 - Query lab (indexes, CLUSTER, joins): `python lab/query_lab.py` → docs/results/indexing_report.md
 - Full regression after every change: `python lab/regression.py` (uses scratch DB auction_test; all steps must pass)

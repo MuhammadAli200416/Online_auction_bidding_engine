@@ -26,6 +26,8 @@ SET client_min_messages = warning;
 \ir functions/06_close_auction.sql
 \ir functions/07_check_invariants.sql
 \ir functions/08_users_wallets.sql
+\ir functions/09_place_bid_optimistic.sql
+\ir functions/10_set_max_bid_naive.sql
 
 \if :{?skip_seed}
 \echo '== seed skipped'

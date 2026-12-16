@@ -30,13 +30,13 @@ _lock = threading.Lock()
 
 
 class RunIn(BaseModel):
-    mode: Literal["naive", "safe"] = "safe"
-    scenario: Literal["crowd", "crossing"] = "crowd"
+    mode: Literal["naive", "safe", "optimistic"] = "safe"
+    scenario: Literal["crowd", "crossing", "write_skew", "closing_race", "double_extension", "proxy_race"] = "crowd"
     isolation: Literal["read_committed", "repeatable_read", "serializable"] = "read_committed"
     bidders: int = Field(20, ge=2, le=60)
     auctions: int = Field(1, ge=1, le=50)
     rounds: int = Field(5, ge=1, le=50)
-    delay: float = Field(0.0, ge=0, le=1, description="naive only: seconds between read and write")
+    delay: float = Field(0.0, ge=0, le=1, description="naive and optimistic: seconds between read and write")
     retries: int = Field(3, ge=0, le=10)
     seed: int | None = None
 

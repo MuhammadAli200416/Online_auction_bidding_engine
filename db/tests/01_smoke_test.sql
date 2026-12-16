@@ -14,7 +14,7 @@ BEGIN;
 DO $$
 DECLARE
     s   bigint;  b1 bigint;  b2 bigint;  b3 bigint;  poor bigint;  cat bigint;
-    a1  bigint;  a2 bigint;  a3 bigint;  a4 bigint;
+    a1  bigint;  a2 bigint;  a3 bigint;  a4 bigint;  a5 bigint;
     r   auction_pkg.bid_result;
     v_ends timestamptz;
     n   integer;
@@ -121,6 +121,26 @@ BEGIN
         UPDATE wallets SET held_amount = balance + 1 WHERE user_id = poor;
         RAISE EXCEPTION 'wallet guard failed';
     EXCEPTION WHEN check_violation THEN NULL;         -- expected
+    END;
+
+    -- optimistic place_bid (single session: no conflict possible, same rules) -----
+    a5 := auction_pkg.create_auction(s, cat, 'collectible', 'T item 5', 100, 10, clock_timestamp() + interval '1 hour');
+    r := auction_pkg.place_bid_optimistic(a5, b1, 90);   ASSERT r.status = 'too_low', 'optimistic: below start';
+    r := auction_pkg.place_bid_optimistic(a5, s, 200);   ASSERT r.status = 'seller_cannot_bid', 'optimistic: seller';
+    r := auction_pkg.place_bid_optimistic(a5, b1, 100);  ASSERT r.status = 'accepted', 'optimistic: first bid';
+    r := auction_pkg.place_bid_optimistic(a5, b2, 120);
+    ASSERT r.status = 'accepted' AND r.high_bidder = b2 AND r.high_bid = 120, 'optimistic: outbid';
+    ASSERT (SELECT amount FROM holds WHERE auction_id = a5) = 120, 'optimistic: hold moved';
+
+    -- the stacking detector fires on a stacked deadline (undone right after) ------
+    BEGIN
+        SELECT count(*) INTO n FROM auction_pkg.check_invariants() WHERE invariant = 'deadline_not_stacked';
+        ASSERT n = 0, 'no stacking yet';
+        UPDATE auctions SET ends_at = clock_timestamp() + interval '5 minutes', extension_count = 2 WHERE id = a5;
+        SELECT count(*) INTO n FROM auction_pkg.check_invariants() WHERE invariant = 'deadline_not_stacked';
+        ASSERT n = 1, 'deadline_not_stacked must fire';
+        RAISE EXCEPTION 'undo';
+    EXCEPTION WHEN raise_exception THEN NULL;
     END;
 
     -- every invariant holds ------------------------------------------------------

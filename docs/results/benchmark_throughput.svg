@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="330" viewBox="0 0 680 330" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<rect width="680" height="330" fill="#ffffff"/>
+<text x="64" y="24" font-size="15" font-weight="600" fill="#191919">Throughput</text>
+<text x="64" y="42" font-size="12" fill="#666666">bid attempts per second, higher is better</text>
+<rect x="64" y="53" width="10" height="10" rx="2" fill="#257de0"/><text x="79" y="62" font-size="12" fill="#191919">Read Committed</text>
+<rect x="197.8" y="53" width="10" height="10" rx="2" fill="#f47230"/><text x="212.8" y="62" font-size="12" fill="#191919">Repeatable Read</text>
+<rect x="338.8" y="53" width="10" height="10" rx="2" fill="#00b894"/><text x="353.8" y="62" font-size="12" fill="#191919">Serializable</text>
+<line x1="64" x2="664" y1="290.0" y2="290.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="294.0" font-size="11" fill="#666666" text-anchor="end">0</text>
+<line x1="64" x2="664" y1="236.0" y2="236.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="240.0" font-size="11" fill="#666666" text-anchor="end">200</text>
+<line x1="64" x2="664" y1="182.0" y2="182.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="186.0" font-size="11" fill="#666666" text-anchor="end">400</text>
+<line x1="64" x2="664" y1="128.0" y2="128.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="132.0" font-size="11" fill="#666666" text-anchor="end">600</text>
+<line x1="64" x2="664" y1="74.0" y2="74.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="78.0" font-size="11" fill="#666666" text-anchor="end">800</text>
+<path d="M96.0,290.0 V164.8 Q96.0,160.8 100.0,160.8 H136.0 Q140.0,160.8 140.0,164.8 V290.0 Z" fill="#257de0"><title>naive, Read Committed: 479</title></path>
+<text x="118.0" y="155.8" font-size="10.5" fill="#191919" text-anchor="middle">479</text>
+<path d="M142.0,290.0 V210.3 Q142.0,206.3 146.0,206.3 H182.0 Q186.0,206.3 186.0,210.3 V290.0 Z" fill="#f47230"><title>naive, Repeatable Read: 310</title></path>
+<text x="164.0" y="201.3" font-size="10.5" fill="#191919" text-anchor="middle">310</text>
+<path d="M188.0,290.0 V214.9 Q188.0,210.9 192.0,210.9 H228.0 Q232.0,210.9 232.0,214.9 V290.0 Z" fill="#00b894"><title>naive, Serializable: 293</title></path>
+<text x="210.0" y="205.9" font-size="10.5" fill="#191919" text-anchor="middle">293</text>
+<text x="164.0" y="316" font-size="12.5" fill="#191919" text-anchor="middle">naive</text>
+<path d="M296.0,290.0 V150.0 Q296.0,146.0 300.0,146.0 H336.0 Q340.0,146.0 340.0,150.0 V290.0 Z" fill="#257de0"><title>pessimistic, Read Committed: 533</title></path>
+<text x="318.0" y="141.0" font-size="10.5" fill="#191919" text-anchor="middle">533</text>
+<path d="M342.0,290.0 V232.7 Q342.0,228.7 346.0,228.7 H382.0 Q386.0,228.7 386.0,232.7 V290.0 Z" fill="#f47230"><title>pessimistic, Repeatable Read: 227</title></path>
+<text x="364.0" y="223.7" font-size="10.5" fill="#191919" text-anchor="middle">227</text>
+<path d="M388.0,290.0 V242.2 Q388.0,238.2 392.0,238.2 H428.0 Q432.0,238.2 432.0,242.2 V290.0 Z" fill="#00b894"><title>pessimistic, Serializable: 192</title></path>
+<text x="410.0" y="233.2" font-size="10.5" fill="#191919" text-anchor="middle">192</text>
+<text x="364.0" y="316" font-size="12.5" fill="#191919" text-anchor="middle">pessimistic</text>
+<path d="M496.0,290.0 V228.8 Q496.0,224.8 500.0,224.8 H536.0 Q540.0,224.8 540.0,228.8 V290.0 Z" fill="#257de0"><title>optimistic, Read Committed: 241</title></path>
+<text x="518.0" y="219.8" font-size="10.5" fill="#191919" text-anchor="middle">241</text>
+<path d="M542.0,290.0 V222.5 Q542.0,218.5 546.0,218.5 H582.0 Q586.0,218.5 586.0,222.5 V290.0 Z" fill="#f47230"><title>optimistic, Repeatable Read: 265</title></path>
+<text x="564.0" y="213.5" font-size="10.5" fill="#191919" text-anchor="middle">265</text>
+<path d="M588.0,290.0 V235.3 Q588.0,231.3 592.0,231.3 H628.0 Q632.0,231.3 632.0,235.3 V290.0 Z" fill="#00b894"><title>optimistic, Serializable: 217</title></path>
+<text x="610.0" y="226.3" font-size="10.5" fill="#191919" text-anchor="middle">217</text>
+<text x="564.0" y="316" font-size="12.5" fill="#191919" text-anchor="middle">optimistic</text>
+<line x1="64" x2="664" y1="290.0" y2="290.0" stroke="#666666" stroke-width="1"/>
+</svg>

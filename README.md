@@ -13,7 +13,7 @@ Team: Muhammad Zyan, Khubaib Hassan, Syed Muhammad Ali.
 | `db/` | Schema, procedures (`auction_pkg`), triggers, demo seed, bulk data generator, smoke test, rebuild scripts. See `db/README.md`. |
 | `backend/` | FastAPI app: connection pool, endpoints that call the procedures, live feed over Server-Sent Events. See `backend/README.md`. |
 | `ui/` | React app: auctions, live auction page, seller dashboard, admin view, bidding-war lab. See `ui/README.md`. |
-| `lab/` | Bidding-war simulator, query lab (indexes, CLUSTER, joins), crash-recovery test, full regression. See `lab/README.md`. |
+| `lab/` | Bidding-war simulator (6 failure scenarios; naive, pessimistic and optimistic strategies), benchmark, query lab (indexes, CLUSTER, joins), crash-recovery test, full regression. See `lab/README.md`. |
 | `docs/` | Project brief, database concepts, ER diagram, results, screenshots. |
 
 ## Quick start
@@ -29,5 +29,7 @@ cd ui && npm install && npm run dev        # UI on http://localhost:5173
 ```
 
 Full regression (scratch database `auction_test`): `python lab/regression.py`.
+
+Results: [benchmark](docs/results/benchmark_report.md), [indexing](docs/results/indexing_report.md), [crash recovery](docs/results/crash_recovery.md).
 
 ![Bidding-war lab](docs/screenshots/lab_page.png)

@@ -19,6 +19,8 @@
 --      moving it to bid time + extend_by: two late bids add 60 s
 --      (double extension).
 --   6. No proxy resolution.
+-- Everything else (increment, funds, leader cannot outbid themselves) is
+-- checked like in the safe version, so that only concurrency breaks it.
 --
 -- p_delay (seconds) widens the gap between read and write so races
 -- happen reliably in the lab, e.g. place_bid_naive(1, 5, 600, 0.05).
@@ -52,6 +54,10 @@ BEGIN
     IF v_status <> 'open' OR now() >= v_ends THEN                       -- bug 2
         PERFORM auction_pkg._log('place_bid_naive', p_auction, p_bidder, p_amount, 'auction_closed', NULL);
         RETURN auction_pkg._result('auction_closed', p_auction);
+    END IF;
+    IF v_leader = p_bidder THEN       -- same rule as the safe version: not a concurrency bug
+        PERFORM auction_pkg._log('place_bid_naive', p_auction, p_bidder, p_amount, 'already_leading', NULL);
+        RETURN auction_pkg._result('already_leading', p_auction);
     END IF;
     IF p_amount < COALESCE(v_high + v_inc, v_start) THEN
         PERFORM auction_pkg._log('place_bid_naive', p_auction, p_bidder, p_amount, 'too_low',

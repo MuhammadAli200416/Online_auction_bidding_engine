@@ -1,0 +1,1040 @@
+{
+ "when": "2026-12-16 10:49 UTC",
+ "params": {
+  "dsn": "dbname=auction_test",
+  "runs": 3,
+  "warmup": 1,
+  "bidders": 30,
+  "auctions": 3,
+  "rounds": 5,
+  "retries": 5
+ },
+ "results": {
+  "naive|Read Committed": {
+   "strategy": "naive",
+   "isolation": "Read Committed",
+   "runs": [
+    {
+     "mode": "naive",
+     "scenario": "crowd",
+     "isolation": "read_committed",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.29,
+     "throughput_per_s": 517.1,
+     "latency_ms": {
+      "p50": 31.6,
+      "p95": 58.5,
+      "mean": 32.5
+     },
+     "statuses": {
+      "accepted": 107,
+      "too_low": 42,
+      "already_leading": 1
+     },
+     "errors": {},
+     "retries": 0,
+     "retries_per_1000": 0.0,
+     "lock_wait_ms": 1130,
+     "max_waiting": 19,
+     "violations": {
+      "bids_strictly_increasing": 50,
+      "held_equals_sum_of_holds": 21,
+      "high_bid_is_max_bid": 2,
+      "hold_matches_leader": 47
+     },
+     "findings": {}
+    },
+    {
+     "mode": "naive",
+     "scenario": "crowd",
+     "isolation": "read_committed",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.301,
+     "throughput_per_s": 498.3,
+     "latency_ms": {
+      "p50": 28.0,
+      "p95": 59.5,
+      "mean": 31.7
+     },
+     "statuses": {
+      "accepted": 104,
+      "too_low": 41,
+      "already_leading": 5
+     },
+     "errors": {},
+     "retries": 0,
+     "retries_per_1000": 0.0,
+     "lock_wait_ms": 830,
+     "max_waiting": 19,
+     "violations": {
+      "bids_strictly_increasing": 52,
+      "held_equals_sum_of_holds": 22,
+      "high_bid_is_max_bid": 3,
+      "hold_matches_leader": 46
+     },
+     "findings": {}
+    },
+    {
+     "mode": "naive",
+     "scenario": "crowd",
+     "isolation": "read_committed",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.357,
+     "throughput_per_s": 420.2,
+     "latency_ms": {
+      "p50": 36.0,
+      "p95": 68.0,
+      "mean": 38.4
+     },
+     "statuses": {
+      "accepted": 112,
+      "too_low": 36,
+      "already_leading": 2
+     },
+     "errors": {},
+     "retries": 0,
+     "retries_per_1000": 0.0,
+     "lock_wait_ms": 900,
+     "max_waiting": 17,
+     "violations": {
+      "bids_strictly_increasing": 61,
+      "held_equals_sum_of_holds": 22,
+      "high_bid_is_max_bid": 3,
+      "hold_matches_leader": 58
+     },
+     "findings": {}
+    }
+   ],
+   "summary": {
+    "runs": 3,
+    "violations": 129.0,
+    "throughput": 478.5333333333333,
+    "throughput_sd": 51.38524431520526,
+    "p50": 31.866666666666664,
+    "p95": 62.0,
+    "p95_sd": 5.220153254455275,
+    "retries_per_1000": 0.0,
+    "aborts_per_1000": 0.0,
+    "deadlocks": 0.0,
+    "version_conflicts": 0.0,
+    "gave_up": 0.0,
+    "lock_wait_ms": 953.3333333333334
+   }
+  },
+  "naive|Repeatable Read": {
+   "strategy": "naive",
+   "isolation": "Repeatable Read",
+   "runs": [
+    {
+     "mode": "naive",
+     "scenario": "crowd",
+     "isolation": "repeatable_read",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.443,
+     "throughput_per_s": 338.8,
+     "latency_ms": {
+      "p50": 50.0,
+      "p95": 83.9,
+      "mean": 49.3
+     },
+     "statuses": {
+      "too_low": 117,
+      "accepted": 31,
+      "already_leading": 2
+     },
+     "errors": {
+      "SerializationFailure": 94
+     },
+     "retries": 94,
+     "retries_per_1000": 626.7,
+     "lock_wait_ms": 290,
+     "max_waiting": 8,
+     "violations": {},
+     "findings": {}
+    },
+    {
+     "mode": "naive",
+     "scenario": "crowd",
+     "isolation": "repeatable_read",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.495,
+     "throughput_per_s": 303.0,
+     "latency_ms": {
+      "p50": 44.9,
+      "p95": 82.3,
+      "mean": 47.4
+     },
+     "statuses": {
+      "too_low": 112,
+      "accepted": 35,
+      "already_leading": 3
+     },
+     "errors": {
+      "SerializationFailure": 94
+     },
+     "retries": 94,
+     "retries_per_1000": 626.7,
+     "lock_wait_ms": 340,
+     "max_waiting": 19,
+     "violations": {},
+     "findings": {}
+    },
+    {
+     "mode": "naive",
+     "scenario": "crowd",
+     "isolation": "repeatable_read",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.521,
+     "throughput_per_s": 287.8,
+     "latency_ms": {
+      "p50": 52.1,
+      "p95": 104.1,
+      "mean": 53.8
+     },
+     "statuses": {
+      "accepted": 34,
+      "too_low": 112,
+      "already_leading": 4
+     },
+     "errors": {
+      "SerializationFailure": 92
+     },
+     "retries": 92,
+     "retries_per_1000": 613.3,
+     "lock_wait_ms": 300,
+     "max_waiting": 15,
+     "violations": {},
+     "findings": {}
+    }
+   ],
+   "summary": {
+    "runs": 3,
+    "violations": 0.0,
+    "throughput": 309.8666666666667,
+    "throughput_sd": 26.18421916600404,
+    "p50": 49.0,
+    "p95": 90.10000000000001,
+    "p95_sd": 12.150720143267225,
+    "retries_per_1000": 622.2333333333333,
+    "aborts_per_1000": 622.2222222222222,
+    "deadlocks": 0.0,
+    "version_conflicts": 0.0,
+    "gave_up": 0.0,
+    "lock_wait_ms": 310.0
+   }
+  },
+  "naive|Serializable": {
+   "strategy": "naive",
+   "isolation": "Serializable",
+   "runs": [
+    {
+     "mode": "naive",
+     "scenario": "crowd",
+     "isolation": "serializable",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.501,
+     "throughput_per_s": 299.6,
+     "latency_ms": {
+      "p50": 53.4,
+      "p95": 85.4,
+      "mean": 53.4
+     },
+     "statuses": {
+      "too_low": 112,
+      "accepted": 33,
+      "already_leading": 5
+     },
+     "errors": {
+      "SerializationFailure": 95
+     },
+     "retries": 95,
+     "retries_per_1000": 633.3,
+     "lock_wait_ms": 200,
+     "max_waiting": 12,
+     "violations": {},
+     "findings": {}
+    },
+    {
+     "mode": "naive",
+     "scenario": "crowd",
+     "isolation": "serializable",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.482,
+     "throughput_per_s": 310.9,
+     "latency_ms": {
+      "p50": 42.0,
+      "p95": 79.1,
+      "mean": 42.6
+     },
+     "statuses": {
+      "accepted": 33,
+      "too_low": 112,
+      "already_leading": 5
+     },
+     "errors": {
+      "SerializationFailure": 82
+     },
+     "retries": 82,
+     "retries_per_1000": 546.7,
+     "lock_wait_ms": 470,
+     "max_waiting": 11,
+     "violations": {},
+     "findings": {}
+    },
+    {
+     "mode": "naive",
+     "scenario": "crowd",
+     "isolation": "serializable",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.558,
+     "throughput_per_s": 268.7,
+     "latency_ms": {
+      "p50": 56.7,
+      "p95": 104.6,
+      "mean": 59.5
+     },
+     "statuses": {
+      "too_low": 112,
+      "accepted": 34,
+      "already_leading": 4
+     },
+     "errors": {
+      "SerializationFailure": 111
+     },
+     "retries": 111,
+     "retries_per_1000": 740.0,
+     "lock_wait_ms": 200,
+     "max_waiting": 7,
+     "violations": {},
+     "findings": {}
+    }
+   ],
+   "summary": {
+    "runs": 3,
+    "violations": 0.0,
+    "throughput": 293.06666666666666,
+    "throughput_sd": 21.845441934951403,
+    "p50": 50.699999999999996,
+    "p95": 89.7,
+    "p95_sd": 13.282695509571841,
+    "retries_per_1000": 640.0,
+    "aborts_per_1000": 640.0,
+    "deadlocks": 0.0,
+    "version_conflicts": 0.0,
+    "gave_up": 0.0,
+    "lock_wait_ms": 290.0
+   }
+  },
+  "pessimistic|Read Committed": {
+   "strategy": "pessimistic",
+   "isolation": "Read Committed",
+   "runs": [
+    {
+     "mode": "safe",
+     "scenario": "crowd",
+     "isolation": "read_committed",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.298,
+     "throughput_per_s": 503.5,
+     "latency_ms": {
+      "p50": 28.7,
+      "p95": 57.8,
+      "mean": 30.9
+     },
+     "statuses": {
+      "accepted": 33,
+      "too_low": 117
+     },
+     "errors": {},
+     "retries": 0,
+     "retries_per_1000": 0.0,
+     "lock_wait_ms": 2110,
+     "max_waiting": 25,
+     "violations": {},
+     "findings": {}
+    },
+    {
+     "mode": "safe",
+     "scenario": "crowd",
+     "isolation": "read_committed",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.255,
+     "throughput_per_s": 587.8,
+     "latency_ms": {
+      "p50": 24.0,
+      "p95": 52.7,
+      "mean": 25.3
+     },
+     "statuses": {
+      "too_low": 120,
+      "accepted": 28,
+      "already_leading": 2
+     },
+     "errors": {},
+     "retries": 0,
+     "retries_per_1000": 0.0,
+     "lock_wait_ms": 2150,
+     "max_waiting": 27,
+     "violations": {},
+     "findings": {}
+    },
+    {
+     "mode": "safe",
+     "scenario": "crowd",
+     "isolation": "read_committed",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.295,
+     "throughput_per_s": 508.8,
+     "latency_ms": {
+      "p50": 30.5,
+      "p95": 48.3,
+      "mean": 31.7
+     },
+     "statuses": {
+      "too_low": 118,
+      "accepted": 32
+     },
+     "errors": {},
+     "retries": 0,
+     "retries_per_1000": 0.0,
+     "lock_wait_ms": 1940,
+     "max_waiting": 24,
+     "violations": {},
+     "findings": {}
+    }
+   ],
+   "summary": {
+    "runs": 3,
+    "violations": 0.0,
+    "throughput": 533.3666666666667,
+    "throughput_sd": 47.21507527615868,
+    "p50": 27.733333333333334,
+    "p95": 52.93333333333334,
+    "p95_sd": 4.754296302643887,
+    "retries_per_1000": 0.0,
+    "aborts_per_1000": 0.0,
+    "deadlocks": 0.0,
+    "version_conflicts": 0.0,
+    "gave_up": 0.0,
+    "lock_wait_ms": 2066.6666666666665
+   }
+  },
+  "pessimistic|Repeatable Read": {
+   "strategy": "pessimistic",
+   "isolation": "Repeatable Read",
+   "runs": [
+    {
+     "mode": "safe",
+     "scenario": "crowd",
+     "isolation": "repeatable_read",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.657,
+     "throughput_per_s": 228.4,
+     "latency_ms": {
+      "p50": 71.2,
+      "p95": 121.8,
+      "mean": 69.5
+     },
+     "statuses": {
+      "too_low": 115,
+      "accepted": 35
+     },
+     "errors": {
+      "SerializationFailure": 161
+     },
+     "retries": 161,
+     "retries_per_1000": 1073.3,
+     "lock_wait_ms": 980,
+     "max_waiting": 21,
+     "violations": {},
+     "findings": {}
+    },
+    {
+     "mode": "safe",
+     "scenario": "crowd",
+     "isolation": "repeatable_read",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.642,
+     "throughput_per_s": 233.6,
+     "latency_ms": {
+      "p50": 68.9,
+      "p95": 119.4,
+      "mean": 70.1
+     },
+     "statuses": {
+      "too_low": 122,
+      "accepted": 28
+     },
+     "errors": {
+      "SerializationFailure": 161
+     },
+     "retries": 161,
+     "retries_per_1000": 1073.3,
+     "lock_wait_ms": 1470,
+     "max_waiting": 24,
+     "violations": {},
+     "findings": {}
+    },
+    {
+     "mode": "safe",
+     "scenario": "crowd",
+     "isolation": "repeatable_read",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.686,
+     "throughput_per_s": 218.8,
+     "latency_ms": {
+      "p50": 74.7,
+      "p95": 121.3,
+      "mean": 73.0
+     },
+     "statuses": {
+      "accepted": 33,
+      "too_low": 117
+     },
+     "errors": {
+      "SerializationFailure": 161
+     },
+     "retries": 161,
+     "retries_per_1000": 1073.3,
+     "lock_wait_ms": 1010,
+     "max_waiting": 22,
+     "violations": {},
+     "findings": {}
+    }
+   ],
+   "summary": {
+    "runs": 3,
+    "violations": 0.0,
+    "throughput": 226.9333333333333,
+    "throughput_sd": 7.508217720160571,
+    "p50": 71.60000000000001,
+    "p95": 120.83333333333333,
+    "p95_sd": 1.2662279942148338,
+    "retries_per_1000": 1073.3,
+    "aborts_per_1000": 1073.3333333333333,
+    "deadlocks": 0.0,
+    "version_conflicts": 0.0,
+    "gave_up": 0.0,
+    "lock_wait_ms": 1153.3333333333333
+   }
+  },
+  "pessimistic|Serializable": {
+   "strategy": "pessimistic",
+   "isolation": "Serializable",
+   "runs": [
+    {
+     "mode": "safe",
+     "scenario": "crowd",
+     "isolation": "serializable",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.769,
+     "throughput_per_s": 195.0,
+     "latency_ms": {
+      "p50": 75.4,
+      "p95": 184.6,
+      "mean": 83.2
+     },
+     "statuses": {
+      "accepted": 35,
+      "too_low": 114,
+      "already_leading": 1
+     },
+     "errors": {
+      "SerializationFailure": 169
+     },
+     "retries": 169,
+     "retries_per_1000": 1126.7,
+     "lock_wait_ms": 1900,
+     "max_waiting": 26,
+     "violations": {},
+     "findings": {}
+    },
+    {
+     "mode": "safe",
+     "scenario": "crowd",
+     "isolation": "serializable",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.754,
+     "throughput_per_s": 199.1,
+     "latency_ms": {
+      "p50": 88.5,
+      "p95": 139.8,
+      "mean": 86.1
+     },
+     "statuses": {
+      "too_low": 121,
+      "accepted": 28,
+      "already_leading": 1
+     },
+     "errors": {
+      "SerializationFailure": 177
+     },
+     "retries": 177,
+     "retries_per_1000": 1180.0,
+     "lock_wait_ms": 1210,
+     "max_waiting": 22,
+     "violations": {},
+     "findings": {}
+    },
+    {
+     "mode": "safe",
+     "scenario": "crowd",
+     "isolation": "serializable",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.828,
+     "throughput_per_s": 181.1,
+     "latency_ms": {
+      "p50": 84.6,
+      "p95": 151.4,
+      "mean": 81.9
+     },
+     "statuses": {
+      "too_low": 113,
+      "accepted": 33,
+      "already_leading": 4
+     },
+     "errors": {
+      "SerializationFailure": 167
+     },
+     "retries": 167,
+     "retries_per_1000": 1113.3,
+     "lock_wait_ms": 940,
+     "max_waiting": 16,
+     "violations": {},
+     "findings": {}
+    }
+   ],
+   "summary": {
+    "runs": 3,
+    "violations": 0.0,
+    "throughput": 191.73333333333335,
+    "throughput_sd": 9.434157796715791,
+    "p50": 82.83333333333333,
+    "p95": 158.6,
+    "p95_sd": 23.25166660693378,
+    "retries_per_1000": 1140.0,
+    "aborts_per_1000": 1140.0,
+    "deadlocks": 0.0,
+    "version_conflicts": 0.0,
+    "gave_up": 0.0,
+    "lock_wait_ms": 1350.0
+   }
+  },
+  "optimistic|Read Committed": {
+   "strategy": "optimistic",
+   "isolation": "Read Committed",
+   "runs": [
+    {
+     "mode": "optimistic",
+     "scenario": "crowd",
+     "isolation": "read_committed",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.576,
+     "throughput_per_s": 260.6,
+     "latency_ms": {
+      "p50": 36.2,
+      "p95": 115.2,
+      "mean": 49.7
+     },
+     "statuses": {
+      "accepted": 59,
+      "too_low": 90,
+      "already_leading": 1
+     },
+     "errors": {
+      "VersionConflict": 97
+     },
+     "retries": 97,
+     "retries_per_1000": 646.7,
+     "lock_wait_ms": 1000,
+     "max_waiting": 20,
+     "violations": {},
+     "findings": {}
+    },
+    {
+     "mode": "optimistic",
+     "scenario": "crowd",
+     "isolation": "read_committed",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.57,
+     "throughput_per_s": 263.0,
+     "latency_ms": {
+      "p50": 34.5,
+      "p95": 133.8,
+      "mean": 50.1
+     },
+     "statuses": {
+      "gave_up": 1,
+      "accepted": 55,
+      "too_low": 90,
+      "already_leading": 4
+     },
+     "errors": {
+      "VersionConflict": 95
+     },
+     "retries": 95,
+     "retries_per_1000": 633.3,
+     "lock_wait_ms": 990,
+     "max_waiting": 15,
+     "violations": {},
+     "findings": {}
+    },
+    {
+     "mode": "optimistic",
+     "scenario": "crowd",
+     "isolation": "read_committed",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.747,
+     "throughput_per_s": 200.7,
+     "latency_ms": {
+      "p50": 34.5,
+      "p95": 136.6,
+      "mean": 53.9
+     },
+     "statuses": {
+      "accepted": 75,
+      "too_low": 70,
+      "already_leading": 4,
+      "gave_up": 1
+     },
+     "errors": {
+      "VersionConflict": 147
+     },
+     "retries": 147,
+     "retries_per_1000": 980.0,
+     "lock_wait_ms": 1450,
+     "max_waiting": 20,
+     "violations": {},
+     "findings": {}
+    }
+   ],
+   "summary": {
+    "runs": 3,
+    "violations": 0.0,
+    "throughput": 241.4333333333333,
+    "throughput_sd": 35.296505964944096,
+    "p50": 35.06666666666667,
+    "p95": 128.53333333333333,
+    "p95_sd": 11.631566245924635,
+    "retries_per_1000": 753.3333333333334,
+    "aborts_per_1000": 0.0,
+    "deadlocks": 0.0,
+    "version_conflicts": 113.0,
+    "gave_up": 0.6666666666666666,
+    "lock_wait_ms": 1146.6666666666667
+   }
+  },
+  "optimistic|Repeatable Read": {
+   "strategy": "optimistic",
+   "isolation": "Repeatable Read",
+   "runs": [
+    {
+     "mode": "optimistic",
+     "scenario": "crowd",
+     "isolation": "repeatable_read",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.615,
+     "throughput_per_s": 243.9,
+     "latency_ms": {
+      "p50": 61.0,
+      "p95": 112.4,
+      "mean": 61.1
+     },
+     "statuses": {
+      "accepted": 35,
+      "too_low": 114,
+      "already_leading": 1
+     },
+     "errors": {
+      "SerializationFailure": 116
+     },
+     "retries": 116,
+     "retries_per_1000": 773.3,
+     "lock_wait_ms": 520,
+     "max_waiting": 11,
+     "violations": {},
+     "findings": {}
+    },
+    {
+     "mode": "optimistic",
+     "scenario": "crowd",
+     "isolation": "repeatable_read",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.587,
+     "throughput_per_s": 255.7,
+     "latency_ms": {
+      "p50": 63.2,
+      "p95": 103.4,
+      "mean": 59.0
+     },
+     "statuses": {
+      "too_low": 116,
+      "accepted": 29,
+      "already_leading": 5
+     },
+     "errors": {
+      "SerializationFailure": 103
+     },
+     "retries": 103,
+     "retries_per_1000": 686.7,
+     "lock_wait_ms": 830,
+     "max_waiting": 17,
+     "violations": {},
+     "findings": {}
+    },
+    {
+     "mode": "optimistic",
+     "scenario": "crowd",
+     "isolation": "repeatable_read",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.508,
+     "throughput_per_s": 295.2,
+     "latency_ms": {
+      "p50": 55.9,
+      "p95": 87.9,
+      "mean": 52.1
+     },
+     "statuses": {
+      "accepted": 30,
+      "too_low": 117,
+      "already_leading": 3
+     },
+     "errors": {
+      "SerializationFailure": 104
+     },
+     "retries": 104,
+     "retries_per_1000": 693.3,
+     "lock_wait_ms": 670,
+     "max_waiting": 17,
+     "violations": {},
+     "findings": {}
+    }
+   ],
+   "summary": {
+    "runs": 3,
+    "violations": 0.0,
+    "throughput": 264.93333333333334,
+    "throughput_sd": 26.867514461396183,
+    "p50": 60.03333333333333,
+    "p95": 101.23333333333335,
+    "p95_sd": 12.39287429668087,
+    "retries_per_1000": 717.7666666666668,
+    "aborts_per_1000": 717.7777777777778,
+    "deadlocks": 0.0,
+    "version_conflicts": 0.0,
+    "gave_up": 0.0,
+    "lock_wait_ms": 673.3333333333334
+   }
+  },
+  "optimistic|Serializable": {
+   "strategy": "optimistic",
+   "isolation": "Serializable",
+   "runs": [
+    {
+     "mode": "optimistic",
+     "scenario": "crowd",
+     "isolation": "serializable",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.636,
+     "throughput_per_s": 235.8,
+     "latency_ms": {
+      "p50": 51.9,
+      "p95": 134.7,
+      "mean": 62.1
+     },
+     "statuses": {
+      "too_low": 117,
+      "accepted": 31,
+      "already_leading": 2
+     },
+     "errors": {
+      "SerializationFailure": 129
+     },
+     "retries": 129,
+     "retries_per_1000": 860.0,
+     "lock_wait_ms": 660,
+     "max_waiting": 21,
+     "violations": {},
+     "findings": {}
+    },
+    {
+     "mode": "optimistic",
+     "scenario": "crowd",
+     "isolation": "serializable",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.713,
+     "throughput_per_s": 210.4,
+     "latency_ms": {
+      "p50": 52.2,
+      "p95": 152.5,
+      "mean": 67.3
+     },
+     "statuses": {
+      "accepted": 29,
+      "too_low": 118,
+      "already_leading": 3
+     },
+     "errors": {
+      "SerializationFailure": 112
+     },
+     "retries": 112,
+     "retries_per_1000": 746.7,
+     "lock_wait_ms": 470,
+     "max_waiting": 12,
+     "violations": {},
+     "findings": {}
+    },
+    {
+     "mode": "optimistic",
+     "scenario": "crowd",
+     "isolation": "serializable",
+     "bidders": 30,
+     "auctions": 3,
+     "rounds": 5,
+     "delay": 0.0,
+     "attempts": 150,
+     "wall_seconds": 0.728,
+     "throughput_per_s": 206.0,
+     "latency_ms": {
+      "p50": 56.7,
+      "p95": 140.1,
+      "mean": 67.9
+     },
+     "statuses": {
+      "too_low": 117,
+      "accepted": 30,
+      "already_leading": 3
+     },
+     "errors": {
+      "SerializationFailure": 123
+     },
+     "retries": 123,
+     "retries_per_1000": 820.0,
+     "lock_wait_ms": 520,
+     "max_waiting": 15,
+     "violations": {},
+     "findings": {}
+    }
+   ],
+   "summary": {
+    "runs": 3,
+    "violations": 0.0,
+    "throughput": 217.4,
+    "throughput_sd": 16.08601877407832,
+    "p50": 53.6,
+    "p95": 142.4333333333333,
+    "p95_sd": 9.12651813855281,
+    "retries_per_1000": 808.9,
+    "aborts_per_1000": 808.8888888888888,
+    "deadlocks": 0.0,
+    "version_conflicts": 0.0,
+    "gave_up": 0.0,
+    "lock_wait_ms": 550.0
+   }
+  }
+ }
+}

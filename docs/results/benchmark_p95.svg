@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="330" viewBox="0 0 680 330" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<rect width="680" height="330" fill="#ffffff"/>
+<text x="64" y="24" font-size="15" font-weight="600" fill="#191919">p95 latency</text>
+<text x="64" y="42" font-size="12" fill="#666666">milliseconds per bid including retries, lower is better</text>
+<rect x="64" y="53" width="10" height="10" rx="2" fill="#257de0"/><text x="79" y="62" font-size="12" fill="#191919">Read Committed</text>
+<rect x="197.8" y="53" width="10" height="10" rx="2" fill="#f47230"/><text x="212.8" y="62" font-size="12" fill="#191919">Repeatable Read</text>
+<rect x="338.8" y="53" width="10" height="10" rx="2" fill="#00b894"/><text x="353.8" y="62" font-size="12" fill="#191919">Serializable</text>
+<line x1="64" x2="664" y1="290.0" y2="290.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="294.0" font-size="11" fill="#666666" text-anchor="end">0</text>
+<line x1="64" x2="664" y1="236.0" y2="236.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="240.0" font-size="11" fill="#666666" text-anchor="end">50</text>
+<line x1="64" x2="664" y1="182.0" y2="182.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="186.0" font-size="11" fill="#666666" text-anchor="end">100</text>
+<line x1="64" x2="664" y1="128.0" y2="128.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="132.0" font-size="11" fill="#666666" text-anchor="end">150</text>
+<line x1="64" x2="664" y1="74.0" y2="74.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="78.0" font-size="11" fill="#666666" text-anchor="end">200</text>
+<path d="M96.0,290.0 V227.0 Q96.0,223.0 100.0,223.0 H136.0 Q140.0,223.0 140.0,227.0 V290.0 Z" fill="#257de0"><title>naive, Read Committed: 62</title></path>
+<text x="118.0" y="218.0" font-size="10.5" fill="#191919" text-anchor="middle">62</text>
+<path d="M142.0,290.0 V196.7 Q142.0,192.7 146.0,192.7 H182.0 Q186.0,192.7 186.0,196.7 V290.0 Z" fill="#f47230"><title>naive, Repeatable Read: 90</title></path>
+<text x="164.0" y="187.7" font-size="10.5" fill="#191919" text-anchor="middle">90</text>
+<path d="M188.0,290.0 V197.1 Q188.0,193.1 192.0,193.1 H228.0 Q232.0,193.1 232.0,197.1 V290.0 Z" fill="#00b894"><title>naive, Serializable: 90</title></path>
+<text x="210.0" y="188.1" font-size="10.5" fill="#191919" text-anchor="middle">90</text>
+<text x="164.0" y="316" font-size="12.5" fill="#191919" text-anchor="middle">naive</text>
+<path d="M296.0,290.0 V236.8 Q296.0,232.8 300.0,232.8 H336.0 Q340.0,232.8 340.0,236.8 V290.0 Z" fill="#257de0"><title>pessimistic, Read Committed: 53</title></path>
+<text x="318.0" y="227.8" font-size="10.5" fill="#191919" text-anchor="middle">53</text>
+<path d="M342.0,290.0 V163.5 Q342.0,159.5 346.0,159.5 H382.0 Q386.0,159.5 386.0,163.5 V290.0 Z" fill="#f47230"><title>pessimistic, Repeatable Read: 121</title></path>
+<text x="364.0" y="154.5" font-size="10.5" fill="#191919" text-anchor="middle">121</text>
+<path d="M388.0,290.0 V122.7 Q388.0,118.7 392.0,118.7 H428.0 Q432.0,118.7 432.0,122.7 V290.0 Z" fill="#00b894"><title>pessimistic, Serializable: 159</title></path>
+<text x="410.0" y="113.7" font-size="10.5" fill="#191919" text-anchor="middle">159</text>
+<text x="364.0" y="316" font-size="12.5" fill="#191919" text-anchor="middle">pessimistic</text>
+<path d="M496.0,290.0 V155.2 Q496.0,151.2 500.0,151.2 H536.0 Q540.0,151.2 540.0,155.2 V290.0 Z" fill="#257de0"><title>optimistic, Read Committed: 129</title></path>
+<text x="518.0" y="146.2" font-size="10.5" fill="#191919" text-anchor="middle">129</text>
+<path d="M542.0,290.0 V184.7 Q542.0,180.7 546.0,180.7 H582.0 Q586.0,180.7 586.0,184.7 V290.0 Z" fill="#f47230"><title>optimistic, Repeatable Read: 101</title></path>
+<text x="564.0" y="175.7" font-size="10.5" fill="#191919" text-anchor="middle">101</text>
+<path d="M588.0,290.0 V140.2 Q588.0,136.2 592.0,136.2 H628.0 Q632.0,136.2 632.0,140.2 V290.0 Z" fill="#00b894"><title>optimistic, Serializable: 142</title></path>
+<text x="610.0" y="131.2" font-size="10.5" fill="#191919" text-anchor="middle">142</text>
+<text x="564.0" y="316" font-size="12.5" fill="#191919" text-anchor="middle">optimistic</text>
+<line x1="64" x2="664" y1="290.0" y2="290.0" stroke="#666666" stroke-width="1"/>
+</svg>

@@ -66,5 +66,18 @@ LANGUAGE sql STABLE AS $$
     FROM auctions a
     WHERE a.status = 'open' AND a.current_high_bidder IS NOT NULL
       AND NOT EXISTS (SELECT 1 FROM holds h
-                      WHERE h.auction_id = a.id AND h.user_id = a.current_high_bidder);
+                      WHERE h.auction_id = a.id AND h.user_id = a.current_high_bidder)
+
+    UNION ALL
+    -- anti-sniping: an extension moves the deadline to (bid time + extend_by),
+    -- so it can never be further than that from the last bid. Two late bids
+    -- that each ADD extend_by (the naive version) break this ("stacking").
+    -- 1 second of slack for the time between the bid row and the update.
+    SELECT 'deadline_not_stacked', a.id, NULL::bigint,
+           'ends_at ' || a.ends_at || ' is ' || (a.ends_at - lb.last_bid) || ' after the last bid, extend_by '
+           || a.extend_by || ', ' || a.extension_count || ' extensions'
+    FROM auctions a
+    JOIN LATERAL (SELECT max(b.created_at) AS last_bid FROM bids b WHERE b.auction_id = a.id) lb ON true
+    WHERE a.extension_count > 0
+      AND a.ends_at > lb.last_bid + a.extend_by + interval '1 second';
 $$;

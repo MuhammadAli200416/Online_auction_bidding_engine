@@ -92,6 +92,9 @@ label.inline { display: flex; align-items: center; gap: 6px; font-size: 0.85rem;
 .filters label.inline { flex-direction: row; }
 .filters label > * { color: var(--ink); font-size: 0.9rem; }
 .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.preset-groups .presets { align-items: center; margin-bottom: 8px; }
+.preset-name { width: 130px; font-size: 0.85rem; font-weight: 600; color: var(--ink-2); }
+.findings { margin-top: 12px; }
 .tabs { display: flex; gap: 4px; margin-bottom: 12px; }
 .tabs button { border-radius: 6px 6px 0 0; }
 .pager { display: flex; gap: 12px; align-items: center; justify-content: flex-end; margin-top: 10px; }

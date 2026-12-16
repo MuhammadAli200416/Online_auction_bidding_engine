@@ -40,6 +40,8 @@ When you add a SQL file, add it to `rebuild.sql` in the right order.
 | `functions/06_close_auction.sql` | `close_auction` and the `close_expired_auctions` procedure |
 | `functions/07_check_invariants.sql` | Anomaly detector used by the lab |
 | `functions/08_users_wallets.sql` | `create_user`, `deposit`, `withdraw` (only free money) |
+| `functions/09_place_bid_optimistic.sql` | Optimistic `place_bid`: read the version, validate before writing, `version_conflict` to retry |
+| `functions/10_set_max_bid_naive.sql` | The unsafe proxy bidding, kept for the proxy-race demo |
 | `triggers/03_notify.sql` | `pg_notify` on committed auction changes, for the live feed |
 | `seed/generate_bulk.py` | Faker bulk data (10k users, 50k items, about 500k bids) loaded with COPY; checks the invariants before committing |
 | `seed/01_demo_seed.sql` | 9 users, a category tree, 6 auctions, some bids and proxies, one closed auction |

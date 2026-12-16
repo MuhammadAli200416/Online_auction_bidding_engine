@@ -51,7 +51,11 @@ Foreign keys are not indexed automatically in PostgreSQL, so the file adds those
 
 **Savepoint.** In PL/pgSQL, a `BEGIN ... EXCEPTION ... END` block is a savepoint: an error inside it undoes only that block. `place_bid` uses one so a constraint failure becomes a `rejected_constraint` status and the audit row still commits.
 
-**Optimistic locking.** The `version` column on `auctions` and `wallets` is increased by a trigger on every update. An optimistic writer updates `WHERE version = <what I read>` and retries if no row changed. The lab will compare this with row locks.
+**Optimistic locking.** The `version` column on `auctions` and `wallets` is increased by a trigger on every update. An optimistic writer reads without a lock, remembers the version, and only writes if the row is still at that version (`WHERE version = <what I read>`); otherwise it gets `version_conflict` and retries with fresh data. Nobody waits during the read phase, but every conflict costs a retry, so it suits low contention. (`functions/09_place_bid_optimistic.sql`)
+
+**Isolation levels and serialization failures.** At Read Committed each statement sees the latest committed data, so two transactions can both read 500 and both write (lost update). At Repeatable Read the whole transaction sees one snapshot, and PostgreSQL refuses to let it update a row that someone else changed after that snapshot: error 40001, retry. Serializable also tracks reads, so it aborts any set of transactions whose result could not come from running them one after another (it also stops write skew across different rows). That is why the naive code becomes correct at the stricter levels, at the price of aborts and retries. (`lab/benchmark.py`)
+
+**Write skew.** Two transactions read the same data, each makes a decision that is fine on its own, and they write different things: together they break a rule. Here, two bids by the same user on two auctions each pass the free-balance check. Locking the wallet row before the check (or Serializable) prevents it; the `CHECK (held_amount <= balance)` constraint is the last line of defense.
 
 **MVCC.** PostgreSQL keeps old row versions so readers never block writers. That is why the naive version's plain `SELECT` reads an old value without waiting, and why an explicit lock is needed.
 

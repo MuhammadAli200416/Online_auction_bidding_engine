@@ -4,14 +4,51 @@ import { api } from "../api.js";
 import { useEventSource, useInterval } from "../hooks.js";
 import LiveLine from "../components/LiveLine.jsx";
 
-// Ready-made experiments: each shows one failure, then its fix.
-const PRESETS = [
-  { label: "Lost update (naive)", p: { mode: "naive", scenario: "crowd", isolation: "read_committed", bidders: 40, auctions: 1, rounds: 5, delay: 0.05 } },
-  { label: "Fixed with row locks", p: { mode: "safe", scenario: "crowd", isolation: "read_committed", bidders: 40, auctions: 1, rounds: 5, delay: 0 } },
-  { label: "Deadlock (naive pairs)", p: { mode: "naive", scenario: "crossing", isolation: "read_committed", bidders: 20, auctions: 1, rounds: 1, delay: 0.05 } },
-  { label: "Fixed with lock ordering", p: { mode: "safe", scenario: "crossing", isolation: "read_committed", bidders: 20, auctions: 1, rounds: 1, delay: 0 } },
-  { label: "Serializable + retry", p: { mode: "safe", scenario: "crowd", isolation: "serializable", bidders: 40, auctions: 1, rounds: 5, delay: 0 } },
+// Ready-made experiments: each row shows one failure, then its fix(es).
+const BASE = { mode: "naive", scenario: "crowd", isolation: "read_committed", bidders: 40, auctions: 1, rounds: 5, delay: 0, retries: 3 };
+const P = (x) => ({ ...BASE, ...x });
+const GROUPS = [
+  { name: "Lost update", items: [
+    ["naive", P({ delay: 0.05 })],
+    ["row locks", P({ mode: "safe" })],
+    ["optimistic", P({ mode: "optimistic", delay: 0.02, retries: 6 })],
+    ["Serializable + retry", P({ isolation: "serializable", delay: 0.05, retries: 6 })],
+  ] },
+  { name: "Deadlock", items: [
+    ["naive", P({ scenario: "crossing", bidders: 20, rounds: 1, delay: 0.05 })],
+    ["lock ordering", P({ mode: "safe", scenario: "crossing", bidders: 20, rounds: 1 })],
+  ] },
+  { name: "Write skew", items: [
+    ["naive", P({ scenario: "write_skew", bidders: 20, rounds: 1, delay: 0.05 })],
+    ["wallet lock", P({ mode: "safe", scenario: "write_skew", bidders: 20, rounds: 1 })],
+  ] },
+  { name: "Closing race", items: [
+    ["naive", P({ scenario: "closing_race", bidders: 20, rounds: 1, delay: 0.1 })],
+    ["row lock + real clock", P({ mode: "safe", scenario: "closing_race", bidders: 20, rounds: 1 })],
+  ] },
+  { name: "Double extension", items: [
+    ["naive", P({ scenario: "double_extension", bidders: 20, rounds: 1, delay: 0.05 })],
+    ["extend under the lock", P({ mode: "safe", scenario: "double_extension", bidders: 20, rounds: 1 })],
+  ] },
+  { name: "Proxy race", items: [
+    ["naive", P({ scenario: "proxy_race", bidders: 20, rounds: 1, delay: 0.05 })],
+    ["one-step resolution", P({ mode: "safe", scenario: "proxy_race", bidders: 20, rounds: 1 })],
+  ] },
 ];
+
+const FINDING_TEXT = {
+  overspend_stopped_by_check_constraint: "overspends stopped only by the CHECK constraint",
+  insufficient_funds: "bids rejected cleanly: insufficient funds",
+  overdrawn_wallets: "wallets overdrawn",
+  bids_after_close: "bids stored after the auction closed",
+  max_extensions: "most extensions on one auction",
+  max_deadline_moved_s: "deadline moved by (s)",
+  max_seconds_after_last_bid: "deadline after the last bid (s)",
+  extend_by_s: "extend_by (s)",
+  stacked_auctions: "auctions with stacked extensions",
+  wrong_leader: "auctions led by the lower maximum",
+  wrong_price: "auctions at the wrong price",
+};
 
 const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
 
@@ -36,7 +73,7 @@ function Tile({ label, value, note, tone }) {
 }
 
 export default function Simulator() {
-  const [params, setParams] = useState(PRESETS[0].p);
+  const [params, setParams] = useState(GROUPS[0].items[0][1]);
   const [runs, setRuns] = useState([]);
   const [current, setCurrent] = useState(null);
   const [error, setError] = useState(null);
@@ -97,21 +134,30 @@ export default function Simulator() {
       </p>
 
       <div className="card">
-        <div className="presets">
-          {PRESETS.map((x) => (
-            <button key={x.label} className={JSON.stringify(x.p) === JSON.stringify(params) ? "active" : ""} onClick={() => setParams(x.p)} disabled={running}>
-              {x.label}
-            </button>
+        <div className="preset-groups">
+          {GROUPS.map((g) => (
+            <div className="presets" key={g.name}>
+              <span className="preset-name">{g.name}</span>
+              {g.items.map(([label, p]) => (
+                <button key={label} className={JSON.stringify(p) === JSON.stringify(params) ? "active" : ""} onClick={() => setParams(p)} disabled={running}>
+                  {label}
+                </button>
+              ))}
+            </div>
           ))}
         </div>
         <div className="filters">
-          <label>Mode<select value={params.mode} onChange={set("mode")}><option value="naive">naive (unsafe)</option><option value="safe">safe</option></select></label>
-          <label>Scenario<select value={params.scenario} onChange={set("scenario")}><option value="crowd">crowd</option><option value="crossing">crossing pairs</option></select></label>
+          <label>Mode<select value={params.mode} onChange={set("mode")}><option value="naive">naive (unsafe)</option><option value="safe">safe (row locks)</option><option value="optimistic">optimistic (version)</option></select></label>
+          <label>Scenario<select value={params.scenario} onChange={set("scenario")}>
+            <option value="crowd">crowd</option><option value="crossing">crossing pairs</option><option value="write_skew">write skew</option>
+            <option value="closing_race">closing race</option><option value="double_extension">double extension</option><option value="proxy_race">proxy race</option>
+          </select></label>
           <label>Isolation<select value={params.isolation} onChange={set("isolation")}><option value="read_committed">Read Committed</option><option value="repeatable_read">Repeatable Read</option><option value="serializable">Serializable</option></select></label>
           <label>Bidders<input className="narrow" type="number" min="2" max="60" value={params.bidders} onChange={set("bidders")} /></label>
-          <label>Auctions<input className="narrow" type="number" min="1" value={params.auctions} onChange={set("auctions")} disabled={params.scenario === "crossing"} /></label>
-          <label>Rounds<input className="narrow" type="number" min="1" value={params.rounds} onChange={set("rounds")} disabled={params.scenario === "crossing"} /></label>
-          <label title="naive only: pause between read and write, widens the race window">Race delay (s)<input className="narrow" type="number" step="0.01" min="0" value={params.delay} onChange={set("delay")} disabled={params.mode !== "naive"} /></label>
+          <label>Auctions<input className="narrow" type="number" min="1" value={params.auctions} onChange={set("auctions")} disabled={params.scenario !== "crowd"} /></label>
+          <label>Rounds<input className="narrow" type="number" min="1" value={params.rounds} onChange={set("rounds")} disabled={params.scenario !== "crowd"} /></label>
+          <label title="naive and optimistic: pause between read and write, widens the race window">Race delay (s)<input className="narrow" type="number" step="0.01" min="0" value={params.delay} onChange={set("delay")} disabled={params.mode === "safe"} /></label>
+          <label>Retries<input className="narrow" type="number" min="0" max="10" value={params.retries} onChange={set("retries")} /></label>
           <button className="primary" onClick={start} disabled={running}>{running ? "Running…" : "Run"}</button>
         </div>
         {error && <div className="message bad"><span aria-hidden="true">!</span> {error}</div>}
@@ -145,6 +191,7 @@ export default function Simulator() {
             <Tile label="Invariant violations" value={sum(res.violations)} tone={sum(res.violations) ? "bad" : "good"} note={sum(res.violations) ? "anomalies found" : "all invariants hold"} />
             <Tile label="Throughput" value={`${res.throughput_per_s}`} note="bid attempts / s" />
             <Tile label="Latency p95" value={`${res.latency_ms.p95} ms`} note={`p50 ${res.latency_ms.p50} ms`} />
+            <Tile label="Lock wait" value={`${res.lock_wait_ms ?? 0} ms`} note={`up to ${res.max_waiting ?? 0} sessions waiting`} />
             <Tile label="Retries per 1000 bids" value={res.retries_per_1000} note={Object.entries(res.errors).map(([k, v]) => `${k} ${v}`).join(", ") || "none"} />
           </div>
           <div className="two-col">
@@ -161,6 +208,11 @@ export default function Simulator() {
               ) : (
                 <table className="data compact">
                   <tbody>{Object.entries(res.violations).map(([k, v]) => <tr key={k}><td><Status ok={false}>{k}</Status></td><td className="num">{v}</td></tr>)}</tbody>
+                </table>
+              )}
+              {res.findings && Object.keys(res.findings).length > 0 && (
+                <table className="data compact findings">
+                  <tbody>{Object.entries(res.findings).filter(([, v]) => typeof v !== "object").map(([k, v]) => <tr key={k}><td>{FINDING_TEXT[k] || k}</td><td className="num">{v ?? "–"}</td></tr>)}</tbody>
                 </table>
               )}
               {res.finals.filter((f) => f.lost_update).slice(0, 5).map((f) => (

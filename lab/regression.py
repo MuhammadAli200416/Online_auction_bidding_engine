@@ -18,6 +18,7 @@ Exit code 0 only if nothing FAILED.
 """
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -99,13 +100,29 @@ def main():
     summary = next((l for l in reversed(out.splitlines()) if "passed" in l or "failed" in l or "error" in l), out[-200:])
     record("5 API tests", "PASS" if code == 0 else "FAIL", summary.strip("= "))
 
-    # 6. lab
+    # 6. lab: each naive run must show its failure, each fix must show none
+    F = lambda r, k: r["findings"].get(k) or 0          # noqa: E731
     lab = [
-        ("naive crowd", dict(mode="naive", bidders=30, rounds=4, delay=0.05), "anomalies"),
-        ("safe crowd", dict(mode="safe", bidders=30, rounds=4), "clean"),
-        ("naive crossing", dict(mode="naive", scenario="crossing", bidders=10, delay=0.05), "deadlocks"),
-        ("safe crossing", dict(mode="safe", scenario="crossing", bidders=10), "clean"),
-        ("safe serializable", dict(mode="safe", bidders=20, rounds=3, isolation="serializable"), "clean"),
+        ("naive crowd", dict(mode="naive", bidders=30, rounds=4, delay=0.05), lambda r, v, d: v > 0),
+        ("safe crowd", dict(mode="safe", bidders=30, rounds=4), None),
+        ("optimistic crowd", dict(mode="optimistic", bidders=20, rounds=4, auctions=4, delay=0.01, retries=8), "retry"),
+        ("naive serializable (retry)", dict(mode="naive", bidders=20, rounds=3, isolation="serializable",
+                                            delay=0.02, retries=8), "retry"),
+        ("naive crossing", dict(mode="naive", scenario="crossing", bidders=10, delay=0.05), lambda r, v, d: d > 0),
+        ("safe crossing", dict(mode="safe", scenario="crossing", bidders=10), None),
+        ("safe serializable", dict(mode="safe", bidders=20, rounds=3, isolation="serializable"), None),
+        ("naive write skew", dict(mode="naive", scenario="write_skew", bidders=10, delay=0.05),
+         lambda r, v, d: F(r, "overspend_stopped_by_check_constraint") > 0),
+        ("safe write skew", dict(mode="safe", scenario="write_skew", bidders=10), None),
+        ("naive closing race", dict(mode="naive", scenario="closing_race", bidders=10, delay=0.1),
+         lambda r, v, d: F(r, "bids_after_close") > 0),
+        ("safe closing race", dict(mode="safe", scenario="closing_race", bidders=10), None),
+        ("naive double extension", dict(mode="naive", scenario="double_extension", bidders=20, delay=0.05),
+         lambda r, v, d: F(r, "stacked_auctions") > 0),
+        ("safe double extension", dict(mode="safe", scenario="double_extension", bidders=20), None),
+        ("naive proxy race", dict(mode="naive", scenario="proxy_race", bidders=10, delay=0.05),
+         lambda r, v, d: v + F(r, "wrong_leader") + F(r, "wrong_price") > 0),
+        ("safe proxy race", dict(mode="safe", scenario="proxy_race", bidders=10), None),
     ]
     for name, params, expect in lab:
         try:
@@ -114,14 +131,18 @@ def main():
             record(f"6 lab: {name}", "FAIL", f"{type(exc).__name__}: {exc}")
             continue
         v, d = sum(r["violations"].values()), r["errors"].get("DeadlockDetected", 0)
-        gave_up = r["statuses"].get("gave_up", 0) + r["statuses"].get("error", 0)
-        detail = f"{r['attempts']} bids, {v} violations, {d} deadlocks, p95 {r['latency_ms']['p95']} ms"
-        if expect == "clean":
-            status = "PASS" if v == 0 and d == 0 and gave_up == 0 else "FAIL"
-        elif expect == "anomalies":
-            status = "PASS" if v > 0 else "WARN"     # races are timing-dependent; a miss is not a bug
-        else:
-            status = "PASS" if d > 0 else "WARN"
+        gave_up = r["statuses"].get("gave_up", 0)
+        errors = r["statuses"].get("error", 0)
+        found = ", ".join(f"{k} {x}" for k, x in r["findings"].items() if not isinstance(x, dict))
+        detail = (f"{r['attempts']} bids, {v} violations, {d} deadlocks, {r['retries_per_1000']} retries/1000, "
+                  f"p95 {r['latency_ms']['p95']} ms" + (f"; {found}" if found else ""))
+        if expect is None:                       # a fix: clean, nothing failed, nothing gave up
+            status = "PASS" if v == 0 and d == 0 and gave_up == 0 and errors == 0 else "FAIL"
+        elif expect == "retry":                  # correct, conflicts are retried (a give-up is only a warning)
+            status = "FAIL" if v or d or errors else ("WARN" if gave_up else "PASS")
+            detail += f", gave up {gave_up}" if gave_up else ""
+        else:                                    # a naive run: the failure must show
+            status = "PASS" if expect(r, v, d) else "WARN"   # races are timing-dependent; a miss is not a bug
         record(f"6 lab: {name}", status, detail)
 
     # 7. query lab
@@ -135,18 +156,31 @@ def main():
            "; ".join(l.split("(")[-1].rstrip(")") for l in speedups) + " faster with indexes"
            if ok else out.strip()[-300:])
 
-    # 8. UI build
+    # 8. benchmark, quick: one run per configuration
+    with tempfile.TemporaryDirectory() as tmp:
+        code, out = run([sys.executable, str(ROOT / "lab" / "benchmark.py"), "--dsn", dsn, "--runs", "1",
+                         "--warmup", "0", "--bidders", "20", "--rounds", "3", "--out", tmp], env=env)
+        rows = []
+        if code == 0:
+            data = json.loads((Path(tmp) / "benchmark.json").read_text())["results"]
+            rows = [(k, v["summary"]["violations"]) for k, v in data.items()]
+    bad = [k for k, x in rows if x and not k.startswith("naive|Read Committed")]
+    record("8 benchmark (quick)", "PASS" if code == 0 and len(rows) == 9 and not bad else "FAIL",
+           f"9 configurations, violations only in: {[k for k, x in rows if x] or 'none'}" if code == 0
+           else out.strip()[-300:])
+
+    # 9. UI build
     npm = shutil.which("npm")
     if args.skip_ui or not npm:
-        record("8 UI build", "SKIP", "--skip-ui" if args.skip_ui else "npm not found")
+        record("9 UI build", "SKIP", "--skip-ui" if args.skip_ui else "npm not found")
     elif not (ROOT / "ui" / "node_modules").exists():
-        record("8 UI build", "SKIP", "run `npm install` in ui/ first")
+        record("9 UI build", "SKIP", "run `npm install` in ui/ first")
     else:
         code, out = run([npm, "run", "build"], cwd=ROOT / "ui")
-        record("8 UI build", "PASS" if code == 0 else "FAIL",
+        record("9 UI build", "PASS" if code == 0 else "FAIL",
                "vite build ok" if code == 0 else out.strip()[-300:])
 
-    # 9. crash recovery (restarts the whole server, so only when asked)
+    # 10. crash recovery (restarts the whole server, so only when asked)
     if args.pgdata or (args.crash_stop_cmd and args.crash_start_cmd):
         cmd = [sys.executable, str(ROOT / "lab" / "crash_test.py"), "--dsn", dsn, "--pg-ctl", args.pg_ctl]
         if args.pgdata:
@@ -155,10 +189,10 @@ def main():
             cmd += ["--stop-cmd", args.crash_stop_cmd, "--start-cmd", args.crash_start_cmd]
         code, out = run(cmd, env=env)
         tail = [l for l in out.splitlines() if "checks passed" in l or l.startswith("[FAIL")]
-        record("9 crash recovery", "PASS" if code == 0 else "FAIL",
+        record("10 crash recovery", "PASS" if code == 0 else "FAIL",
                "; ".join(tail) if tail else out.strip()[-300:])
     else:
-        record("9 crash recovery", "SKIP", "give --pgdata to run it (it restarts the server)")
+        record("10 crash recovery", "SKIP", "give --pgdata to run it (it restarts the server)")
 
     return finish(t0)
 

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="330" viewBox="0 0 680 330" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<rect width="680" height="330" fill="#ffffff"/>
+<text x="64" y="24" font-size="15" font-weight="600" fill="#191919">Retries per 1,000 bids</text>
+<text x="64" y="42" font-size="12" fill="#666666">deadlocks, serialization failures and version conflicts</text>
+<rect x="64" y="53" width="10" height="10" rx="2" fill="#257de0"/><text x="79" y="62" font-size="12" fill="#191919">Read Committed</text>
+<rect x="197.8" y="53" width="10" height="10" rx="2" fill="#f47230"/><text x="212.8" y="62" font-size="12" fill="#191919">Repeatable Read</text>
+<rect x="338.8" y="53" width="10" height="10" rx="2" fill="#00b894"/><text x="353.8" y="62" font-size="12" fill="#191919">Serializable</text>
+<line x1="64" x2="664" y1="290.0" y2="290.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="294.0" font-size="11" fill="#666666" text-anchor="end">0</text>
+<line x1="64" x2="664" y1="236.0" y2="236.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="240.0" font-size="11" fill="#666666" text-anchor="end">500</text>
+<line x1="64" x2="664" y1="182.0" y2="182.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="186.0" font-size="11" fill="#666666" text-anchor="end">1000</text>
+<line x1="64" x2="664" y1="128.0" y2="128.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="132.0" font-size="11" fill="#666666" text-anchor="end">1500</text>
+<line x1="64" x2="664" y1="74.0" y2="74.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="78.0" font-size="11" fill="#666666" text-anchor="end">2000</text>
+<text x="118.0" y="285.0" font-size="10.5" fill="#191919" text-anchor="middle">0</text>
+<path d="M142.0,290.0 V226.8 Q142.0,222.8 146.0,222.8 H182.0 Q186.0,222.8 186.0,226.8 V290.0 Z" fill="#f47230"><title>naive, Repeatable Read: 622</title></path>
+<text x="164.0" y="217.8" font-size="10.5" fill="#191919" text-anchor="middle">622</text>
+<path d="M188.0,290.0 V224.9 Q188.0,220.9 192.0,220.9 H228.0 Q232.0,220.9 232.0,224.9 V290.0 Z" fill="#00b894"><title>naive, Serializable: 640</title></path>
+<text x="210.0" y="215.9" font-size="10.5" fill="#191919" text-anchor="middle">640</text>
+<text x="164.0" y="316" font-size="12.5" fill="#191919" text-anchor="middle">naive</text>
+<text x="318.0" y="285.0" font-size="10.5" fill="#191919" text-anchor="middle">0</text>
+<path d="M342.0,290.0 V178.1 Q342.0,174.1 346.0,174.1 H382.0 Q386.0,174.1 386.0,178.1 V290.0 Z" fill="#f47230"><title>pessimistic, Repeatable Read: 1073</title></path>
+<text x="364.0" y="169.1" font-size="10.5" fill="#191919" text-anchor="middle">1073</text>
+<path d="M388.0,290.0 V170.9 Q388.0,166.9 392.0,166.9 H428.0 Q432.0,166.9 432.0,170.9 V290.0 Z" fill="#00b894"><title>pessimistic, Serializable: 1140</title></path>
+<text x="410.0" y="161.9" font-size="10.5" fill="#191919" text-anchor="middle">1140</text>
+<text x="364.0" y="316" font-size="12.5" fill="#191919" text-anchor="middle">pessimistic</text>
+<path d="M496.0,290.0 V212.6 Q496.0,208.6 500.0,208.6 H536.0 Q540.0,208.6 540.0,212.6 V290.0 Z" fill="#257de0"><title>optimistic, Read Committed: 753</title></path>
+<text x="518.0" y="203.6" font-size="10.5" fill="#191919" text-anchor="middle">753</text>
+<path d="M542.0,290.0 V216.5 Q542.0,212.5 546.0,212.5 H582.0 Q586.0,212.5 586.0,216.5 V290.0 Z" fill="#f47230"><title>optimistic, Repeatable Read: 718</title></path>
+<text x="564.0" y="207.5" font-size="10.5" fill="#191919" text-anchor="middle">718</text>
+<path d="M588.0,290.0 V206.6 Q588.0,202.6 592.0,202.6 H628.0 Q632.0,202.6 632.0,206.6 V290.0 Z" fill="#00b894"><title>optimistic, Serializable: 809</title></path>
+<text x="610.0" y="197.6" font-size="10.5" fill="#191919" text-anchor="middle">809</text>
+<text x="564.0" y="316" font-size="12.5" fill="#191919" text-anchor="middle">optimistic</text>
+<line x1="64" x2="664" y1="290.0" y2="290.0" stroke="#666666" stroke-width="1"/>
+</svg>
