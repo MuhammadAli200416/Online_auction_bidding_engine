@@ -27,6 +27,7 @@ The submitted proposal (`../ADBS_PROJECT_PROPOSAL.pdf`) is the final word on sco
 - Rebuild the database: `.\db\rebuild.ps1 -RunTests` (or `RUN_TESTS=1 bash db/rebuild.sh`)
 - Bulk data: `python db/seed/generate_bulk.py` (add `--scale 0.1` for a quick run)
 - Bidding war: `python lab/bidding_war.py --mode naive|safe|optimistic --scenario crowd|crossing|write_skew|closing_race|double_extension|proxy_race ...` (see lab/README.md)
+- Failure scenarios report (each failure, then its fix): `python lab/scenario_report.py` → docs/results/scenarios.md
 - Benchmark (strategies x isolation levels): `python lab/benchmark.py` → docs/results/benchmark_report.md
 - Python packages: `pip install -r requirements.txt`
 - Query lab (indexes, CLUSTER, joins): `python lab/query_lab.py` → docs/results/indexing_report.md

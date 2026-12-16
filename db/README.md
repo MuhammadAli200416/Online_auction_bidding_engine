@@ -30,6 +30,7 @@ When you add a SQL file, add it to `rebuild.sql` in the right order.
 | `schema/01_types.sql` | `auction_pkg` schema, enums, `item_details` composite type, `bid_result` return type |
 | `schema/02_tables.sql` | All tables and constraints, including the item subtype tables, `holds`, `proxy_bids`, anti-sniping settings on `auctions` |
 | `schema/03_indexes.sql` | Composite, partial and foreign-key indexes |
+| `schema/04_nested_history.sql` | Type `bid_entry` and view `auction_bid_history`: each auction with its bid history nested as an array (object-relational) |
 | `triggers/01_version_and_wallet.sql` | Version bump (optimistic locking) and wallet consistency |
 | `triggers/02_audit.sql` | Row-change audit on `bids`, `auctions`, `wallets` |
 | `functions/01_internal.sql` | Helpers: wallet locking in id order, hold transfer, one-step proxy resolution, anti-sniping |

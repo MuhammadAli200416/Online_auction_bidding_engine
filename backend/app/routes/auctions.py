@@ -145,6 +145,19 @@ def auction_bids(auction_id: int, limit: int = 20):
         WHERE b.auction_id = %s ORDER BY b.amount DESC LIMIT %s""", (auction_id, min(limit, 500)))
 
 
+@router.get("/auctions/{auction_id}/history")
+def auction_history(auction_id: int):
+    """The object-relational view: the whole bid history nested inside the auction
+    row as an array of the composite type bid_entry (db/schema/04_nested_history.sql)."""
+    row = db.query_one("""
+        SELECT id, title, status, high_bid, bid_count,
+               (SELECT COALESCE(json_agg(h), '[]') FROM unnest(history) AS h) AS history
+        FROM auction_bid_history WHERE id = %s""", (auction_id,))
+    if row is None:
+        raise HTTPException(404, "auction not found")
+    return row
+
+
 @router.post("/auctions/{auction_id}/bids")
 def place_bid(auction_id: int, body: BidIn, x_isolation_level: str | None = Header(None)):
     row = db.call("place_bid", f"SELECT {RESULT_FIELDS} FROM auction_pkg.place_bid(%s, %s, %s) r",

@@ -1,0 +1,774 @@
+{
+ "when": "2026-12-16 13:50 UTC",
+ "runs": [
+  {
+   "failure": "Lost update",
+   "run": "naive",
+   "params": {
+    "mode": "naive",
+    "bidders": 40,
+    "rounds": 5,
+    "delay": 0.05
+   },
+   "result": {
+    "mode": "naive",
+    "scenario": "crowd",
+    "isolation": "read_committed",
+    "bidders": 40,
+    "auctions": 1,
+    "rounds": 5,
+    "delay": 0.05,
+    "attempts": 200,
+    "wall_seconds": 0.872,
+    "throughput_per_s": 229.3,
+    "latency_ms": {
+     "p50": 99.4,
+     "p95": 263.6,
+     "mean": 111.8
+    },
+    "statuses": {
+     "accepted": 146,
+     "already_leading": 4,
+     "too_low": 50
+    },
+    "errors": {},
+    "retries": 0,
+    "retries_per_1000": 0.0,
+    "lock_wait_ms": 3980,
+    "max_waiting": 30,
+    "violations": {
+     "bids_strictly_increasing": 86,
+     "held_equals_sum_of_holds": 39,
+     "high_bid_is_max_bid": 1,
+     "hold_matches_leader": 35
+    },
+    "findings": {},
+    "auction_ids": [
+     5205
+    ]
+   }
+  },
+  {
+   "failure": "Lost update",
+   "run": "row locks",
+   "params": {
+    "mode": "safe",
+    "bidders": 40,
+    "rounds": 5
+   },
+   "result": {
+    "mode": "safe",
+    "scenario": "crowd",
+    "isolation": "read_committed",
+    "bidders": 40,
+    "auctions": 1,
+    "rounds": 5,
+    "delay": 0.0,
+    "attempts": 200,
+    "wall_seconds": 0.458,
+    "throughput_per_s": 436.6,
+    "latency_ms": {
+     "p50": 43.7,
+     "p95": 100.5,
+     "mean": 48.2
+    },
+    "statuses": {
+     "too_low": 191,
+     "accepted": 9
+    },
+    "errors": {},
+    "retries": 0,
+    "retries_per_1000": 0.0,
+    "lock_wait_ms": 5420,
+    "max_waiting": 35,
+    "violations": {},
+    "findings": {},
+    "auction_ids": [
+     5206
+    ]
+   }
+  },
+  {
+   "failure": "Lost update",
+   "run": "optimistic",
+   "params": {
+    "mode": "optimistic",
+    "bidders": 40,
+    "rounds": 5,
+    "auctions": 4,
+    "delay": 0.01,
+    "retries": 8
+   },
+   "result": {
+    "mode": "optimistic",
+    "scenario": "crowd",
+    "isolation": "read_committed",
+    "bidders": 40,
+    "auctions": 4,
+    "rounds": 5,
+    "delay": 0.01,
+    "attempts": 200,
+    "wall_seconds": 1.202,
+    "throughput_per_s": 166.4,
+    "latency_ms": {
+     "p50": 47.7,
+     "p95": 248.5,
+     "mean": 93.5
+    },
+    "statuses": {
+     "accepted": 94,
+     "too_low": 102,
+     "already_leading": 4
+    },
+    "errors": {
+     "VersionConflict": 259
+    },
+    "retries": 259,
+    "retries_per_1000": 1295.0,
+    "lock_wait_ms": 1560,
+    "max_waiting": 23,
+    "violations": {},
+    "findings": {},
+    "auction_ids": [
+     5207,
+     5208,
+     5209,
+     5210
+    ]
+   }
+  },
+  {
+   "failure": "Lost update",
+   "run": "naive at Serializable + retry",
+   "params": {
+    "mode": "naive",
+    "bidders": 40,
+    "rounds": 5,
+    "isolation": "serializable",
+    "delay": 0.02,
+    "retries": 8
+   },
+   "result": {
+    "mode": "naive",
+    "scenario": "crowd",
+    "isolation": "serializable",
+    "bidders": 40,
+    "auctions": 1,
+    "rounds": 5,
+    "delay": 0.02,
+    "attempts": 200,
+    "wall_seconds": 1.061,
+    "throughput_per_s": 188.5,
+    "latency_ms": {
+     "p50": 120.1,
+     "p95": 205.0,
+     "mean": 113.1
+    },
+    "statuses": {
+     "too_low": 185,
+     "accepted": 11,
+     "already_leading": 4
+    },
+    "errors": {
+     "SerializationFailure": 198
+    },
+    "retries": 198,
+    "retries_per_1000": 990.0,
+    "lock_wait_ms": 300,
+    "max_waiting": 23,
+    "violations": {},
+    "findings": {},
+    "auction_ids": [
+     5211
+    ]
+   }
+  },
+  {
+   "failure": "Deadlock",
+   "run": "naive",
+   "params": {
+    "mode": "naive",
+    "scenario": "crossing",
+    "bidders": 20,
+    "delay": 0.05
+   },
+   "result": {
+    "mode": "naive",
+    "scenario": "crossing",
+    "isolation": "read_committed",
+    "bidders": 20,
+    "auctions": 20,
+    "rounds": 1,
+    "delay": 0.05,
+    "attempts": 20,
+    "wall_seconds": 1.25,
+    "throughput_per_s": 16.0,
+    "latency_ms": {
+     "p50": 1177.5,
+     "p95": 1211.1,
+     "mean": 1148.5
+    },
+    "statuses": {
+     "accepted": 20
+    },
+    "errors": {
+     "DeadlockDetected": 10
+    },
+    "retries": 10,
+    "retries_per_1000": 500.0,
+    "lock_wait_ms": 18720,
+    "max_waiting": 20,
+    "violations": {},
+    "findings": {},
+    "auction_ids": [
+     5212,
+     5213,
+     5214,
+     5215,
+     5216,
+     5217,
+     5218,
+     5219,
+     5220,
+     5221,
+     5222,
+     5223,
+     5224,
+     5225,
+     5226,
+     5227,
+     5228,
+     5229,
+     5230,
+     5231
+    ]
+   }
+  },
+  {
+   "failure": "Deadlock",
+   "run": "lock ordering",
+   "params": {
+    "mode": "safe",
+    "scenario": "crossing",
+    "bidders": 20
+   },
+   "result": {
+    "mode": "safe",
+    "scenario": "crossing",
+    "isolation": "read_committed",
+    "bidders": 20,
+    "auctions": 20,
+    "rounds": 1,
+    "delay": 0.0,
+    "attempts": 20,
+    "wall_seconds": 0.115,
+    "throughput_per_s": 173.6,
+    "latency_ms": {
+     "p50": 58.2,
+     "p95": 78.1,
+     "mean": 57.4
+    },
+    "statuses": {
+     "accepted": 20
+    },
+    "errors": {},
+    "retries": 0,
+    "retries_per_1000": 0.0,
+    "lock_wait_ms": 170,
+    "max_waiting": 7,
+    "violations": {},
+    "findings": {},
+    "auction_ids": [
+     5232,
+     5233,
+     5234,
+     5235,
+     5236,
+     5237,
+     5238,
+     5239,
+     5240,
+     5241,
+     5242,
+     5243,
+     5244,
+     5245,
+     5246,
+     5247,
+     5248,
+     5249,
+     5250,
+     5251
+    ]
+   }
+  },
+  {
+   "failure": "Write skew",
+   "run": "naive",
+   "params": {
+    "mode": "naive",
+    "scenario": "write_skew",
+    "bidders": 20,
+    "delay": 0.05
+   },
+   "result": {
+    "mode": "naive",
+    "scenario": "write_skew",
+    "isolation": "read_committed",
+    "bidders": 20,
+    "auctions": 20,
+    "rounds": 1,
+    "delay": 0.05,
+    "attempts": 20,
+    "wall_seconds": 0.144,
+    "throughput_per_s": 138.4,
+    "latency_ms": {
+     "p50": 108.9,
+     "p95": 114.0,
+     "mean": 106.0
+    },
+    "statuses": {
+     "error": 10,
+     "accepted": 10
+    },
+    "errors": {
+     "CheckViolation": 10
+    },
+    "retries": 0,
+    "retries_per_1000": 0.0,
+    "lock_wait_ms": 290,
+    "max_waiting": 10,
+    "violations": {},
+    "findings": {
+     "overspend_stopped_by_check_constraint": 10,
+     "insufficient_funds": 0,
+     "overdrawn_wallets": 0
+    },
+    "auction_ids": [
+     5252,
+     5253,
+     5254,
+     5255,
+     5256,
+     5257,
+     5258,
+     5259,
+     5260,
+     5261,
+     5262,
+     5263,
+     5264,
+     5265,
+     5266,
+     5267,
+     5268,
+     5269,
+     5270,
+     5271
+    ]
+   }
+  },
+  {
+   "failure": "Write skew",
+   "run": "wallet lock",
+   "params": {
+    "mode": "safe",
+    "scenario": "write_skew",
+    "bidders": 20
+   },
+   "result": {
+    "mode": "safe",
+    "scenario": "write_skew",
+    "isolation": "read_committed",
+    "bidders": 20,
+    "auctions": 20,
+    "rounds": 1,
+    "delay": 0.0,
+    "attempts": 20,
+    "wall_seconds": 0.086,
+    "throughput_per_s": 231.5,
+    "latency_ms": {
+     "p50": 52.5,
+     "p95": 62.9,
+     "mean": 49.5
+    },
+    "statuses": {
+     "insufficient_funds": 10,
+     "accepted": 10
+    },
+    "errors": {},
+    "retries": 0,
+    "retries_per_1000": 0.0,
+    "lock_wait_ms": 150,
+    "max_waiting": 6,
+    "violations": {},
+    "findings": {
+     "overspend_stopped_by_check_constraint": 0,
+     "insufficient_funds": 10,
+     "overdrawn_wallets": 0
+    },
+    "auction_ids": [
+     5272,
+     5273,
+     5274,
+     5275,
+     5276,
+     5277,
+     5278,
+     5279,
+     5280,
+     5281,
+     5282,
+     5283,
+     5284,
+     5285,
+     5286,
+     5287,
+     5288,
+     5289,
+     5290,
+     5291
+    ]
+   }
+  },
+  {
+   "failure": "Closing race",
+   "run": "naive",
+   "params": {
+    "mode": "naive",
+    "scenario": "closing_race",
+    "bidders": 20,
+    "delay": 0.1
+   },
+   "result": {
+    "mode": "naive",
+    "scenario": "closing_race",
+    "isolation": "read_committed",
+    "bidders": 20,
+    "auctions": 20,
+    "rounds": 1,
+    "delay": 0.1,
+    "attempts": 20,
+    "wall_seconds": 3.053,
+    "throughput_per_s": 6.6,
+    "latency_ms": {
+     "p50": 183.0,
+     "p95": 188.1,
+     "mean": 179.6
+    },
+    "statuses": {
+     "accepted": 20
+    },
+    "errors": {},
+    "retries": 0,
+    "retries_per_1000": 0.0,
+    "lock_wait_ms": 10,
+    "max_waiting": 1,
+    "violations": {
+     "hold_matches_leader": 20,
+     "no_bid_after_close": 20,
+     "winner_has_highest_bid": 20
+    },
+    "findings": {
+     "bids_after_close": 20,
+     "closes": {
+      "closed_no_bids": 20
+     }
+    },
+    "auction_ids": [
+     5292,
+     5293,
+     5294,
+     5295,
+     5296,
+     5297,
+     5298,
+     5299,
+     5300,
+     5301,
+     5302,
+     5303,
+     5304,
+     5305,
+     5306,
+     5307,
+     5308,
+     5309,
+     5310,
+     5311
+    ]
+   }
+  },
+  {
+   "failure": "Closing race",
+   "run": "row lock + clock_timestamp()",
+   "params": {
+    "mode": "safe",
+    "scenario": "closing_race",
+    "bidders": 20
+   },
+   "result": {
+    "mode": "safe",
+    "scenario": "closing_race",
+    "isolation": "read_committed",
+    "bidders": 20,
+    "auctions": 20,
+    "rounds": 1,
+    "delay": 0.0,
+    "attempts": 20,
+    "wall_seconds": 2.997,
+    "throughput_per_s": 6.7,
+    "latency_ms": {
+     "p50": 61.9,
+     "p95": 69.8,
+     "mean": 54.4
+    },
+    "statuses": {
+     "auction_closed": 7,
+     "accepted": 13
+    },
+    "errors": {},
+    "retries": 0,
+    "retries_per_1000": 0.0,
+    "lock_wait_ms": 40,
+    "max_waiting": 4,
+    "violations": {},
+    "findings": {
+     "bids_after_close": 0,
+     "closes": {
+      "closed_no_bids": 7,
+      "closed": 13
+     }
+    },
+    "auction_ids": [
+     5312,
+     5313,
+     5314,
+     5315,
+     5316,
+     5317,
+     5318,
+     5319,
+     5320,
+     5321,
+     5322,
+     5323,
+     5324,
+     5325,
+     5326,
+     5327,
+     5328,
+     5329,
+     5330,
+     5331
+    ]
+   }
+  },
+  {
+   "failure": "Double extension",
+   "run": "naive",
+   "params": {
+    "mode": "naive",
+    "scenario": "double_extension",
+    "bidders": 20,
+    "delay": 0.05
+   },
+   "result": {
+    "mode": "naive",
+    "scenario": "double_extension",
+    "isolation": "read_committed",
+    "bidders": 20,
+    "auctions": 2,
+    "rounds": 1,
+    "delay": 0.05,
+    "attempts": 20,
+    "wall_seconds": 0.164,
+    "throughput_per_s": 122.0,
+    "latency_ms": {
+     "p50": 109.0,
+     "p95": 119.7,
+     "mean": 107.4
+    },
+    "statuses": {
+     "accepted": 20
+    },
+    "errors": {},
+    "retries": 0,
+    "retries_per_1000": 0.0,
+    "lock_wait_ms": 170,
+    "max_waiting": 10,
+    "violations": {
+     "bids_strictly_increasing": 10,
+     "deadline_not_stacked": 2,
+     "high_bid_is_max_bid": 2,
+     "hold_matches_leader": 18
+    },
+    "findings": {
+     "max_extensions": 10,
+     "max_deadline_moved_s": 300.0,
+     "max_seconds_after_last_bid": 305.8,
+     "extend_by_s": 30.0,
+     "stacked_auctions": 2
+    },
+    "auction_ids": [
+     5332,
+     5333
+    ]
+   }
+  },
+  {
+   "failure": "Double extension",
+   "run": "greatest() under the lock",
+   "params": {
+    "mode": "safe",
+    "scenario": "double_extension",
+    "bidders": 20
+   },
+   "result": {
+    "mode": "safe",
+    "scenario": "double_extension",
+    "isolation": "read_committed",
+    "bidders": 20,
+    "auctions": 2,
+    "rounds": 1,
+    "delay": 0.0,
+    "attempts": 20,
+    "wall_seconds": 0.085,
+    "throughput_per_s": 234.2,
+    "latency_ms": {
+     "p50": 45.2,
+     "p95": 57.0,
+     "mean": 41.0
+    },
+    "statuses": {
+     "too_low": 14,
+     "accepted": 6
+    },
+    "errors": {},
+    "retries": 0,
+    "retries_per_1000": 0.0,
+    "lock_wait_ms": 390,
+    "max_waiting": 16,
+    "violations": {},
+    "findings": {
+     "max_extensions": 1,
+     "max_deadline_moved_s": 24.1,
+     "max_seconds_after_last_bid": 30.0,
+     "extend_by_s": 30.0,
+     "stacked_auctions": 0
+    },
+    "auction_ids": [
+     5334,
+     5335
+    ]
+   }
+  },
+  {
+   "failure": "Proxy-bid race",
+   "run": "naive",
+   "params": {
+    "mode": "naive",
+    "scenario": "proxy_race",
+    "bidders": 20,
+    "delay": 0.05
+   },
+   "result": {
+    "mode": "naive",
+    "scenario": "proxy_race",
+    "isolation": "read_committed",
+    "bidders": 20,
+    "auctions": 10,
+    "rounds": 1,
+    "delay": 0.05,
+    "attempts": 20,
+    "wall_seconds": 0.124,
+    "throughput_per_s": 161.9,
+    "latency_ms": {
+     "p50": 93.8,
+     "p95": 101.6,
+     "mean": 89.8
+    },
+    "statuses": {
+     "accepted": 20
+    },
+    "errors": {},
+    "retries": 0,
+    "retries_per_1000": 0.0,
+    "lock_wait_ms": 100,
+    "max_waiting": 5,
+    "violations": {
+     "bids_strictly_increasing": 10,
+     "hold_matches_leader": 10
+    },
+    "findings": {
+     "wrong_leader": 5,
+     "wrong_price": 5
+    },
+    "auction_ids": [
+     5336,
+     5337,
+     5338,
+     5339,
+     5340,
+     5341,
+     5342,
+     5343,
+     5344,
+     5345
+    ]
+   }
+  },
+  {
+   "failure": "Proxy-bid race",
+   "run": "one-step resolution",
+   "params": {
+    "mode": "safe",
+    "scenario": "proxy_race",
+    "bidders": 20
+   },
+   "result": {
+    "mode": "safe",
+    "scenario": "proxy_race",
+    "isolation": "read_committed",
+    "bidders": 20,
+    "auctions": 10,
+    "rounds": 1,
+    "delay": 0.0,
+    "attempts": 20,
+    "wall_seconds": 0.118,
+    "throughput_per_s": 169.5,
+    "latency_ms": {
+     "p50": 70.6,
+     "p95": 86.5,
+     "mean": 64.7
+    },
+    "statuses": {
+     "outbid_by_proxy": 3,
+     "accepted": 17
+    },
+    "errors": {},
+    "retries": 0,
+    "retries_per_1000": 0.0,
+    "lock_wait_ms": 170,
+    "max_waiting": 8,
+    "violations": {},
+    "findings": {
+     "wrong_leader": 0,
+     "wrong_price": 0
+    },
+    "auction_ids": [
+     5346,
+     5347,
+     5348,
+     5349,
+     5350,
+     5351,
+     5352,
+     5353,
+     5354,
+     5355
+    ]
+   }
+  }
+ ]
+}

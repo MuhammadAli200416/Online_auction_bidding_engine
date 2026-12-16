@@ -87,6 +87,10 @@ def test_bid_flow_and_status_codes(client):
     r = client.post(f"/auctions/{aid}/max-bid", json={"bidder_id": b1, "max_amount": 300})
     assert r.status_code == 201 and r.json()["high_bid"] == 120 and r.json()["high_bidder"] == b1
 
+    hist = client.get(f"/auctions/{aid}/history").json()          # nested (object-relational) form
+    assert hist["bid_count"] == len(hist["history"]) >= 2
+    assert float(hist["history"][0]["amount"]) == float(hist["high_bid"])
+    assert client.get("/auctions/99999999/history").status_code == 404
     top = client.get(f"/auctions/{aid}/bids").json()
     assert top[0]["amount"] == 120 and top[0]["is_auto"]
 

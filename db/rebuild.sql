@@ -11,6 +11,7 @@ SET client_min_messages = warning;
 \ir schema/01_types.sql
 \ir schema/02_tables.sql
 \ir schema/03_indexes.sql
+\ir schema/04_nested_history.sql
 
 \echo '== triggers'
 \ir triggers/01_version_and_wallet.sql
