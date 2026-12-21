@@ -18,6 +18,7 @@ DECLARE
     r   auction_pkg.bid_result;
     v_ends timestamptz;
     n   integer;
+    p_user bigint;  p_auc bigint;  p_status text;  p_bid numeric;  p_leader bigint;  p_end timestamptz;
 BEGIN
     -- fixtures ---------------------------------------------------------
     INSERT INTO users (name, email, role) VALUES ('T seller', 't_s@test', 'seller') RETURNING id INTO s;
@@ -148,6 +149,25 @@ BEGIN
            = (SELECT count(*) FROM bids WHERE auction_id = a1), 'nested history has every bid';
     ASSERT (SELECT (history[1]).amount FROM auction_bid_history WHERE id = a1)
            = (SELECT max(amount) FROM bids WHERE auction_id = a1), 'nested history: highest bid first';
+
+    -- stored procedures (CALL) give the same results as the functions -------
+    CALL auction_pkg.sp_create_user('T proc user', 't_proc@test', 'bidder', 500, p_user);
+    ASSERT p_user IS NOT NULL AND (SELECT balance FROM wallets WHERE user_id = p_user) = 500, 'sp_create_user';
+    CALL auction_pkg.sp_deposit(p_user, 100, p_status);
+    ASSERT p_status = 'ok' AND (SELECT balance FROM wallets WHERE user_id = p_user) = 600, 'sp_deposit';
+    CALL auction_pkg.sp_withdraw(p_user, 10000, p_status);
+    ASSERT p_status = 'insufficient_funds', 'sp_withdraw: too much';
+    CALL auction_pkg.sp_create_auction(s, cat, 'collectible', 'T proc item', 100, 10,
+                                       clock_timestamp() + interval '1 hour', NULL, '{}'::jsonb, p_auc);
+    ASSERT p_auc IS NOT NULL, 'sp_create_auction';
+    CALL auction_pkg.sp_place_bid(p_auc, p_user, 90, p_status, p_bid, p_leader, p_end);
+    ASSERT p_status = 'too_low', 'sp_place_bid: below start';
+    CALL auction_pkg.sp_place_bid(p_auc, p_user, 150, p_status, p_bid, p_leader, p_end);
+    ASSERT p_status = 'accepted' AND p_bid = 150 AND p_leader = p_user, 'sp_place_bid: accepted';
+    CALL auction_pkg.sp_set_max_bid(p_auc, b3, 300, p_status, p_bid, p_leader);
+    ASSERT p_leader = b3 AND p_bid = 160, format('sp_set_max_bid: proxy leads at 160, got %s %s', p_status, p_bid);
+    CALL auction_pkg.sp_close_auction(p_auc, p_status, p_leader, p_bid);
+    ASSERT p_status = 'not_ended' AND p_leader IS NULL, 'sp_close_auction: before deadline';
 
     -- every invariant holds ------------------------------------------------------
     SELECT count(*) INTO n FROM auction_pkg.check_invariants();

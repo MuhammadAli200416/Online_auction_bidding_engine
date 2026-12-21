@@ -29,6 +29,7 @@ SET client_min_messages = warning;
 \ir functions/08_users_wallets.sql
 \ir functions/09_place_bid_optimistic.sql
 \ir functions/10_set_max_bid_naive.sql
+\ir functions/11_procedures.sql
 
 \if :{?skip_seed}
 \echo '== seed skipped'

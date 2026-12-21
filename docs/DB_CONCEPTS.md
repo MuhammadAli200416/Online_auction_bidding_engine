@@ -63,7 +63,7 @@ Foreign keys are not indexed automatically in PostgreSQL, so the file adds those
 
 ## Procedural SQL
 
-**Function vs procedure.** A function runs inside the caller's transaction. A procedure (`CALL`) may `COMMIT` partway through; `close_expired_auctions` closes each auction in its own transaction. (`functions/06_close_auction.sql`)
+**Function vs procedure.** A function returns a value, is called with `SELECT`, and runs inside the caller's transaction. A procedure is called with `CALL`, returns values through `INOUT` parameters, and may `COMMIT` partway through. The rules live in functions; the `sp_*` procedures (`sp_place_bid`, `sp_close_auction`, `sp_deposit`, ...) call them and pass the result back. `close_expired_auctions` closes each auction in its own transaction and `sp_deposit_to_all_bidders` commits after every batch. (`functions/06_close_auction.sql`, `functions/11_procedures.sql`)
 
 **Triggers.** A BEFORE trigger can change or reject the row (version bump, wallet check). An AFTER trigger sees the final row and is used for the audit log. (`triggers/`)
 
