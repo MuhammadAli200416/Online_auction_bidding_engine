@@ -43,6 +43,7 @@ When you add a SQL file, add it to `rebuild.sql` in the right order.
 | `functions/08_users_wallets.sql` | `create_user`, `deposit`, `withdraw` (only free money) |
 | `functions/09_place_bid_optimistic.sql` | Optimistic `place_bid`: read the version, validate before writing, `version_conflict` to retry |
 | `functions/10_set_max_bid_naive.sql` | The unsafe proxy bidding, kept for the proxy-race demo |
+| `functions/11_procedures.sql` | Stored procedures (`CALL`): `sp_create_user`, `sp_deposit`, `sp_withdraw`, `sp_create_auction`, `sp_place_bid`, `sp_set_max_bid`, `sp_close_auction`, `sp_deposit_to_all_bidders` |
 | `triggers/03_notify.sql` | `pg_notify` on committed auction changes, for the live feed |
 | `seed/generate_bulk.py` | Faker bulk data (10k users, 50k items, about 500k bids) loaded with COPY; checks the invariants before committing |
 | `seed/01_demo_seed.sql` | 9 users, a category tree, 6 auctions, some bids and proxies, one closed auction |
@@ -56,6 +57,11 @@ SELECT * FROM auction_pkg.set_max_bid(2, 7, 170000);     -- proxy maximum
 SELECT * FROM auction_pkg.close_auction(4);              -- 'not_ended' before the deadline
 CALL auction_pkg.close_expired_auctions(NULL);           -- close everything past its deadline
 SELECT * FROM auction_pkg.check_invariants();            -- 0 rows = no anomalies
+
+-- the same work as stored procedures: pass NULL for each INOUT parameter
+CALL auction_pkg.sp_place_bid(1, 5, 25000, NULL, NULL, NULL, NULL);  -- status, high bid, leader, deadline
+CALL auction_pkg.sp_close_auction(4, NULL, NULL, NULL);              -- status, winner, final price
+CALL auction_pkg.sp_deposit_to_all_bidders(500, 1000, NULL);         -- commits after every 1000 wallets
 SELECT * FROM audit_log ORDER BY id DESC LIMIT 20;
 
 -- naive version with a 50 ms race window (lab only)
@@ -65,6 +71,10 @@ SELECT * FROM auction_pkg.place_bid_naive(2, 4, 152000, 0.05);
 Each bid call returns `(status, auction_id, high_bid, high_bidder, ends_at, extended)`.
 
 Status codes: `accepted`, `outbid_by_proxy`, `too_low`, `insufficient_funds`, `auction_closed`, `not_started`, `seller_cannot_bid`, `already_leading`, `invalid_amount`, `bidder_not_found`, `auction_not_found`, `rejected_constraint`. `close_auction` returns `closed`, `closed_no_bids`, `not_ended`, `already_closed`, `auction_not_found` or `settlement_failed`.
+
+## Functions and procedures
+
+The engine has 9 procedures and the rest are functions. The rules live in the functions (`place_bid`, `close_auction`, ...), because a function can return a status code to the backend. The `sp_*` procedures in `functions/11_procedures.sql` are `CALL` entry points that call those functions and hand the result back through `INOUT` parameters, so no rule is written twice. Two procedures use what only a procedure can do, `COMMIT` partway through: `close_expired_auctions` (one transaction per auction) and `sp_deposit_to_all_bidders` (one transaction per batch).
 
 Deadlocks (`40P01`) and serialization failures (`40001`) are not caught; they abort the transaction so the backend can log them in a separate transaction and retry.
 
