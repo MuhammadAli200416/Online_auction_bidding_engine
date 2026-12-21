@@ -172,3 +172,41 @@ dl.facts dd { margin: 0; }
 .chart .tooltip span { color: var(--ink-2); }
 .table-view summary { font-size: 0.8rem; color: var(--ink-2); cursor: pointer; margin-top: 6px; }
 .table-view table { max-height: 200px; display: block; overflow: auto; }
+
+/* ---- lab: guided scenarios ---- */
+.steps { margin: 0 0 16px; padding-left: 22px; color: var(--ink-2); }
+.steps li { margin-bottom: 4px; }
+.steps strong, .steps em { color: var(--ink); }
+.scenario-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.scenario-grid .card { margin-bottom: 0; display: flex; flex-direction: column; }
+.scenario h3 { margin-top: 0; }
+.scenario p { margin: 0 0 6px; }
+.scenario .row { margin-top: auto; padding-top: 6px; }
+.scenario.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.label { font-weight: 600; color: var(--ink); }
+button.unsafe { border-color: var(--critical); color: var(--critical); font-weight: 600; }
+button.fixbtn { border-color: var(--good); color: var(--good-text); font-weight: 600; }
+.running { display: flex; align-items: center; gap: 10px; border-color: var(--accent); }
+.spinner { width: 16px; height: 16px; border: 2px solid var(--axis); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.verdict { padding: 12px 14px; border-radius: 8px; border: 1px solid var(--axis); border-left-width: 6px; margin-bottom: 14px; }
+.verdict-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 2px; }
+.verdict.good { border-color: var(--good); }
+.verdict.good .verdict-title { color: var(--good-text); }
+.verdict.warn { border-color: var(--warning); }
+.verdict.bad { border-color: var(--critical); }
+.verdict.bad .verdict-title { color: var(--critical); }
+.badge.warn { border-color: var(--warning); }
+.custom-run summary { cursor: pointer; font-weight: 600; }
+.custom-run[open] summary { margin-bottom: 12px; }
+tr.selected td { background: var(--wash); }
+
+/* ---- acting-as picker ---- */
+.user-picker select.unset { border-color: var(--accent); box-shadow: 0 0 0 2px var(--wash); }
+.role { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; border-radius: 4px; padding: 1px 6px; background: var(--wash); color: var(--ink); }
+.quick-users button { font-size: 0.85rem; padding: 4px 10px; }
+.quick-users { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+.quick-bids { display: flex; gap: 6px; flex-wrap: wrap; margin: -4px 0 10px; }
+.quick-bids button { font-size: 0.82rem; padding: 3px 8px; }
+.invariant-help { margin: 8px 0 12px; padding-left: 18px; font-size: 0.85rem; color: var(--ink-2); }
+.invariant-help code { margin-left: 0; }

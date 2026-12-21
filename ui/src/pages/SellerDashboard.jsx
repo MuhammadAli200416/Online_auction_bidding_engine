@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, describe, qs } from "../api.js";
 import { money, timeLeft, useActingUser, useNow } from "../hooks.js";
+import QuickUsers from "../components/QuickUsers.jsx";
 import CategorySelect from "../components/CategorySelect.jsx";
 
 // Subtype fields per item type (they go to the subtype tables).
@@ -65,9 +66,16 @@ export default function SellerDashboard() {
     }
   }
 
-  if (!userId) return <p>Choose a seller at the top right (for example #2 Sara Seller from the demo data).</p>;
-  if (user && user.role === "bidder")
-    return <p>User #{userId} is a bidder. Choose a seller at the top right (for example #2 or #3).</p>;
+  if (!userId || (user && user.role === "bidder"))
+    return (
+      <section>
+        <h1>Seller dashboard</h1>
+        <div className="card">
+          <p>{userId ? `User #${userId} is a bidder. Only sellers can create auctions.` : "Choose which seller you are."}</p>
+          <QuickUsers role="seller" label="Act as seller:" />
+        </div>
+      </section>
+    );
 
   return (
     <section>

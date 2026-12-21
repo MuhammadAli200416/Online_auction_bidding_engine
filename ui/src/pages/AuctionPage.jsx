@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, describe } from "../api.js";
+import QuickUsers from "../components/QuickUsers.jsx";
 import { clock, money, timeLeft, useActingUser, useEventSource, useNow, when } from "../hooks.js";
 
 const OK = new Set(["accepted", "closed", "closed_no_bids"]);
@@ -142,15 +143,34 @@ export default function AuctionPage() {
             </>
           ) : (
             <>
-              <label className="stack">
-                Your bid (minimum {money(auction.next_min_bid)})
-                <div className="row">
-                  <input type="number" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} disabled={!open} />
-                  <button className="primary" disabled={!open || busy} onClick={() => submit("bid")}>
-                    Place bid
-                  </button>
-                </div>
-              </label>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (open && !busy) submit("bid");
+                }}
+              >
+                <label className="stack">
+                  Your bid (minimum {money(auction.next_min_bid)})
+                  <div className="row">
+                    <input type="number" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} disabled={!open} />
+                    <button type="submit" className="primary" disabled={!open || busy}>
+                      Place bid
+                    </button>
+                  </div>
+                </label>
+                {open && (
+                  <div className="quick-bids" aria-label="quick amounts">
+                    {[0, 1, 3, 5].map((n) => {
+                      const v = (Number(auction.next_min_bid) + n * Number(auction.min_increment)).toFixed(2);
+                      return (
+                        <button key={n} type="button" onClick={() => setAmount(v)} title={n === 0 ? "the lowest bid that is accepted" : `${n} increment${n > 1 ? "s" : ""} above the minimum`}>
+                          {n === 0 ? "Minimum" : `+${n} step${n > 1 ? "s" : ""}`} · {money(v)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </form>
               <label className="stack">
                 Automatic bidding: your secret maximum
                 <div className="row">
@@ -169,7 +189,7 @@ export default function AuctionPage() {
               {message.status && <code>{message.status}</code>}
             </div>
           )}
-          {!userId && <p className="muted small">Pick a user at the top right to bid.</p>}
+          {!userId && <QuickUsers role="bidder" label="Bid as:" />}
           {user && !isSeller && <p className="muted small">Your free money: {money(user.free)}</p>}
         </div>
 
