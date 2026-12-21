@@ -3,6 +3,18 @@ import { Link } from "react-router-dom";
 import { api, qs } from "../api.js";
 import { money, when } from "../hooks.js";
 
+// What each invariant from check_invariants() means, in words.
+const INVARIANT_TEXT = {
+  high_bid_is_max_bid: "the stored high bid is the biggest bid on the auction",
+  winner_has_highest_bid: "a closed auction is won by its highest bidder",
+  no_bid_after_close: "no bid was stored after the auction closed",
+  bids_strictly_increasing: "each accepted bid is higher than the one before",
+  held_equals_sum_of_holds: "a wallet's held money equals the sum of its holds",
+  hold_matches_leader: "a hold exists only for the current leader, for the high bid",
+  leader_has_hold: "the current leader has money on hold",
+  deadline_not_stacked: "anti-sniping extensions never stack up",
+};
+
 const GOOD_OUTCOMES = new Set(["accepted", "outbid_by_proxy", "closed", "closed_no_bids", "ok", "created", "done"]);
 
 function Audit() {
@@ -63,24 +75,35 @@ function Audit() {
 function Invariants() {
   const [res, setRes] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [checkedAt, setCheckedAt] = useState(null);
   const run = async () => {
     setBusy(true);
     const r = await api.get("/admin/invariants?limit=200");
     setBusy(false);
-    if (r.ok) setRes(r.data);
+    if (r.ok) {
+      setRes(r.data);
+      setCheckedAt(new Date());
+    }
   };
+  useEffect(() => {
+    run();
+  }, []);
   return (
     <div className="card">
       <div className="page-head">
         <h2>Invariant check</h2>
         <button onClick={run} disabled={busy}>{busy ? "Checking…" : "Run check"}</button>
       </div>
-      <p className="muted small">Rules that must always hold: one winner with the highest bid, no bid after close, bids strictly increasing, holds equal the leading bids. The naive place_bid breaks them on purpose.</p>
+      <p className="muted small">The database re-reads all its data and checks the rules that must always hold (<code>auction_pkg.check_invariants()</code>). Unsafe lab runs break them on purpose; after a rebuild, or with only safe runs, the result is 0.</p>
+      <ul className="invariant-help">
+        {Object.entries(INVARIANT_TEXT).map(([k, v]) => <li key={k}><code>{k}</code>: {v}</li>)}
+      </ul>
+      {checkedAt && <p className="muted small">Checked at {checkedAt.toLocaleTimeString()}.</p>}
       {res && (res.ok ? (
-        <div className="message good"><span aria-hidden="true">✓</span> All invariants hold.</div>
+        <div className="verdict good"><div className="verdict-title"><span aria-hidden="true">✓ </span>All invariants hold</div>The data is consistent: no anomalies anywhere in the database.</div>
       ) : (
         <>
-          <div className="message bad"><span aria-hidden="true">!</span> {Object.entries(res.summary).map(([k, v]) => `${k}: ${v}`).join(" · ")}</div>
+          <div className="verdict bad"><div className="verdict-title"><span aria-hidden="true">! </span>{res.violations.length}{res.violations.length >= 200 ? "+" : ""} violations found</div>{Object.entries(res.summary).map(([k, v]) => `${k}: ${v}`).join(" · ")}. These come from unsafe runs (naive mode) that break the rules on purpose.</div>
           <table className="data compact">
             <thead><tr><th>Invariant</th><th>Auction</th><th>User</th><th>Detail</th></tr></thead>
             <tbody>

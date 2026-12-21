@@ -31,15 +31,15 @@ Show the architecture diagram (`docs/diagrams/architecture.png`) for five second
 
 ## 1:30 – 3:30 The bidding-war lab (Khubaib)
 
-On the Bidding-war lab page, run each pair of preset buttons. Each run takes a few seconds.
+On the Bidding-war lab page, each failure has a card. Press its red **Unsafe** button, then a green **Fix** button: each starts a run right away and takes a few seconds. The coloured verdict at the top of the result says whether the run broke (as expected for Unsafe) or is correct (as expected for a Fix); it comes from the database's own invariant check.
 
 | Click | Say | Point at |
 | --- | --- | --- |
-| Lost update → **naive** | "40 bidders fire at the same instant. No locks." | Invariant violations > 0, stored high bid below the best bid |
-| Lost update → **row locks** | "Same load, one `SELECT ... FOR UPDATE`." | 0 violations; the live panel shows sessions waiting on the lock |
-| Closing race → **naive** | "Bids arrive just before the deadline while the auction closes." | "bids stored after the auction closed" |
-| Closing race → **row lock + real clock** | "The deadline is checked with `clock_timestamp()` after the lock." | 0 |
-| Deadlock → **naive**, then **lock ordering** | "Two bidders lock each other's wallets in opposite order; we always lock the lowest user id first." | Deadlocks tile, then 0 |
+| Lost update → **Unsafe** | "40 bidders fire at the same instant. No locks." | Invariant violations > 0, stored high bid below the best bid |
+| Lost update → **Fix: row locks** | "Same load, one `SELECT ... FOR UPDATE`." | 0 violations; the live panel shows sessions waiting on the lock |
+| Closing race → **Unsafe** | "Bids arrive just before the deadline while the auction closes." | "bids stored after the auction closed" |
+| Closing race → **Fix: row lock + real clock** | "The deadline is checked with `clock_timestamp()` after the lock." | 0 |
+| Deadlock → **Unsafe**, then **Fix: lock ordering** | "Two bidders lock each other's wallets in opposite order; we always lock the lowest user id first." | Deadlocks tile, then 0 |
 
 If time allows: Double extension (naive moves the deadline 5 minutes, the fix 30 seconds) or Proxy race.
 

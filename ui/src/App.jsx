@@ -8,6 +8,8 @@ import SellerDashboard from "./pages/SellerDashboard.jsx";
 import Admin from "./pages/Admin.jsx";
 import Simulator from "./pages/Simulator.jsx";
 
+const ROLES = [["bidder", "Bidders"], ["seller", "Sellers"], ["admin", "Admins"]];
+
 // There is no login: pick which user you are "acting as" in the header.
 function UserPicker({ userId, setUserId, user }) {
   const [users, setUsers] = useState([]);
@@ -18,13 +20,20 @@ function UserPicker({ userId, setUserId, user }) {
   return (
     <div className="user-picker">
       <label htmlFor="acting">Acting as</label>
-      <select id="acting" value={userId ?? ""} onChange={(e) => setUserId(Number(e.target.value) || null)}>
-        <option value="">choose a user</option>
-        {users.map((u) => (
-          <option key={u.id} value={u.id}>
-            #{u.id} {u.name} ({u.role})
-          </option>
-        ))}
+      <select id="acting" className={userId ? "" : "unset"} value={userId ?? ""} onChange={(e) => setUserId(Number(e.target.value) || null)}>
+        <option value="">choose a user…</option>
+        {ROLES.map(([role, title]) => {
+          const list = users.filter((u) => u.role === role);
+          return list.length ? (
+            <optgroup key={role} label={title}>
+              {list.map((u) => (
+                <option key={u.id} value={u.id}>
+                  #{u.id} {u.name}
+                </option>
+              ))}
+            </optgroup>
+          ) : null;
+        })}
         {user && !users.some((u) => u.id === user.id) && (
           <option value={user.id}>
             #{user.id} {user.name} ({user.role})
@@ -32,14 +41,16 @@ function UserPicker({ userId, setUserId, user }) {
         )}
       </select>
       <form
+        title="Or type any user id and press Enter"
         onSubmit={(e) => {
           e.preventDefault();
           if (Number(typed)) setUserId(Number(typed));
           setTyped("");
         }}
       >
-        <input className="narrow" placeholder="user id" value={typed} onChange={(e) => setTyped(e.target.value)} />
+        <input className="narrow" placeholder="or id ↵" aria-label="user id" value={typed} onChange={(e) => setTyped(e.target.value)} />
       </form>
+      {user && <span className="role">{user.role}</span>}
       {user && (
         <span className="wallet" title="free = balance minus money held for auctions you are leading">
           Balance {money(user.balance)} · held {money(user.held_amount)} · <strong>free {money(user.free)}</strong>

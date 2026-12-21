@@ -23,7 +23,7 @@ The dev server forwards `/api/*` to `http://localhost:8000` (`vite.config.js`), 
 | Auction (`/auctions/:id`) | Pick a user at the top right, bid, or set a maximum for automatic bidding. Open the same auction in a second window as another user: each bid shows up in the other window right after it commits. Bid in the last 10 s to see the anti-sniping extension. |
 | Seller (`/seller`) | Act as a seller (#2 or #3 in the demo data), create an auction with its subtype fields, and see results. |
 | Admin (`/admin`) | Audit log with filters (click a row for details), the invariant check, money on hold, and "close expired auctions". |
-| Bidding-war lab (`/lab`) | Presets run each failure and its fix: lost update vs row locks, deadlock vs lock ordering, Serializable with retry. The live panel shows bid attempts per second, lock waits, deadlocks and retries; the table at the bottom compares runs. |
+| Bidding-war lab (`/lab`) | One card per failure with a plain-words explanation; its Unsafe and Fix buttons start a run at once, and the result opens with a verdict (failure reproduced / fix correct) based on the database's invariant check. A Custom run section keeps all the settings. The live panel shows bid attempts per second, lock waits, deadlocks and retries; the table at the bottom compares runs. |
 
 There is no login: "Acting as" in the header picks which user you are, and it is saved in the browser.
 
